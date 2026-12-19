@@ -63,10 +63,48 @@ if(!mini&&s===-1)for(let r of [-1,1])dugout(s,a,r*11);
 
 set("Landskap");
 const slices=[[-483,-102,-24],[-450,-151,-11],[-393,-201,-8],[-360,-208,7],[-315,-197,31],[-267,-189,57],[-205,-170,89],[-138,-173,113],[-60,-181,126],[18,-191,139],[57,-171,79],[82,-94,-4]];
-for(let i=1;i<slices.length;i++){let [x,l,r]=slices[i-1],[u,a,b]=slices[i];
+for(let i=4;i<slices.length;i++){let [x,l,r]=slices[i-1],[u,a,b]=slices[i];
 flat(grass,0,[x,l],[x,r],[u,b],[u,a]);flat(0x566454,-4.6,[x,r],[x,l],[u,a],[u,b]);
 for(let [j,k] of [[l,a],[r,b]]){wall(0x536058,x,j,u,k,-4.6,3.7);wall(0x778557,x,j,u,k,-.9,.9)}}
-for(let [x,a,b] of [slices[0],slices.at(-1)])wall(0x536058,x,a,x,b,-4.6,4.6);
+for(let [x,a,b] of [slices.at(-1)])wall(0x536058,x,a,x,b,-4.6,4.6);
+// Ytterkant langs Gammelosveien i samme plansystem som resten av modellen.
+const nw=(u,v)=>[-418+(.8*(u-400)+.6*(v-320))/3.353,-118+(-.6*(u-400)+.8*(v-320))/3.353];
+const bend5=[];
+function corner5(a,b,c,d){
+for(let j=bend5.length?1:0;j<=26;j++){
+ let t=j/26,h=1-t;bend5.push(a.map((v,i)=>v*h*h*h+3*b[i]*h*h*t+3*c[i]*h*t*t+d[i]*t*t*t))}}
+corner5([0,171],[144,177],[333,215],[470,217]);
+corner5([470,217],[577,219],[643,156],[659,44]);
+const curb5=bend5.map(([u,v],i)=>{
+ let a=bend5[Math.max(i-1,0)],b=bend5[Math.min(i+1,bend5.length-1)],dx=b[0]-a[0],dy=b[1]-a[1],l=H(dx,dy);
+ return [0,1.4,23.3,24.7,30.6].map(k=>nw(u-k*dy/l,v+k*dx/l))});
+const boundary5=[...curb5.map(r=>r[0]),[-360,-208],[-360,7],[-393,-8],[-450,-11],[-483,-24],nw(18,355),nw(7,277)];
+for(let i=0;i<boundary5.length;i++){
+let p=boundary5[i],q=boundary5[(i+1)%boundary5.length];
+
+if(i!==curb5.length){wall(0x536058,...p,...q,-4.6,3.7);wall(0x778557,...p,...q,-.9,.9)}}
+{
+ const cross=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+ let poly=boundary5.slice();
+ while(poly.length>2){
+ let n=poly.length,i=poly.findIndex((b,j)=>{
+ let a=poly[(j+n-1)%n],c=poly[(j+1)%n];
+ if(cross(a,b,c)<=0)return false;
+ if(poly.some(p=>p!==a&&p!==b&&p!==c&&cross(a,b,p)>=0&&cross(b,c,p)>=0&&cross(c,a,p)>=0))return false;
+ flat(grass,0,a,b,c);flat(0x566454,-4.6,c,b,a);return true});
+ if(i<0)throw Error('Ugyldig kartkant');poly.splice(i,1)
+ }}
+set("Gammelosveien");
+for(let j=1;j<curb5.length;j++){
+ let p=curb5[j-1],q=curb5[j];
+ for(let i=0;i<4;i++)flat([0xc7c6bb,0x858c8e,0xc7c6bb,0xb6b2a5][i],.123,p[i],q[i],q[i+1],p[i+1]);
+ if(j%2===0&&j<42){let [x,y]=p[4];pole(steel,x,y,.14,.065,.81);if(j<42)wall(steel,x,y,...curb5[j+1][4],.68,.2)}
+}
+path(0x858c8e,[nw(24,184),nw(28,251),nw(34,307),nw(49,365),nw(60,413)],6,.124);
+path(0x858c8e,[nw(28,251),nw(45,223),nw(76,212),nw(104,195)],5.5,.124);
+path(0xaaa99c,[nw(658,100),nw(685,138),nw(705,185),nw(707,224)],2.42,.14);
+for(let i=0;i<12;i++)tree(...nw(124+i*21,218+i*2.62),4.2+.85*sin(i*2.1));
+
 set("Tverradkomsten");
 let road=[[-483,-35],[-442,-26],[-401,-25],[-389,-22],[-374,-16],[-332,5],[-218,65],[-181,84],[-148,95],[-120,101],[20,125]];
 path(pave,road,13,.03);path(asph,road,8,.048);
@@ -121,30 +159,67 @@ set("Slitebanen",-96,-3);pitch(66,102,false);
 set("Elkem Thamshavn Arena",-176,-6);pitch(64,100,true);
 set("Orkla Mardahl Arena",-166,-108,P/2);pitch(64,100,true);
 set("Bankløkka",-86,-118);pitch(40,60,true,true);
-set("Småbaner");
-for(let [x,y,w,d] of [[-123,71,19,33],[-102,71,19,33],[-81,78,18,16]]){
-rect(0x577f6b,x,y,w,d,.13);rect(0x699a85,x,y,w-1.1,d-1.1,.14);
-for(let s of [-1,1]){rect(snow,x+s*5.5,y,.16,d*.73,.16);rect(snow,x,y+s*d*.365,11,.16,.16);rect(snow,x,y+s*d*.19,11,.126,.16);fence(x-w/2,y+s*d/2,x+w/2,y+s*d/2,2.62,rail,.15,5);fence(x+s*w/2,y-d/2,x+s*w/2,y+d/2,2.62,rail,.15,5)}
-wall(ink,x-6,y,x+6,y,.16,.91);wall(snow,x-6,y,x+6,y,1.07,.085);rect(snow,x,y,.13,d*.38,.16)}
+set("Ballbinger for knøttefotball");
+for(let [cx,cy] of [[-123,63],[-123,78.5],[-102,63],[-102,78.5],[-81,78.5]]){
+ frame(cx,cy);
+ rect(0x506a58,0,0,19.65,14.65,.09);
+ rect(0x648e59,0,0,19.12,14.14,.14);
+ for(let i=0;i<6;i++)rect(i%2?0x719b62:0x6a945c,-7.5+3*i,0,3,13.1,.16);
+ rect(snow,0,0,.109,12.55,.18);
+ for(let s of [-1,1]){
+ rect(snow,0,s*6.26,16.56,.122,.18);rect(snow,8.24*s,0,.12,12.6,.18);
+ rect(snow,6.15*s,0,.11,5,.18);
+ for(let k of [-1,1])rect(snow,7.18*s,k*2.45,2.1,.11,.18);
+ box(0x354d41,0,s*6.78,17.2,.126,.15,.79,0xc9cbbb);
+ for(let k=-4;k<=4;k++)box(rail,k*2.12,s*6.83,.076,.13,.15,.87);
+ for(let k of [-1,1]){
+ box(0x354d41,s*8.57,k*4.02,.133,5.49,.14,.87,0xc6c8b8);
+ box(snow,s*8.55,k*1.27,.103,.103,.15,1.5);
+ line(steel,8.54*s,k*1.27,9.46*s,k*1.27,.09,.2)}
+ box(snow,s*8.55,0,.116,2.64,1.6,.106);
+ for(let k=-6;k<=6;k++)wall(0xd7ddcf,9.42*s,k*.2,9.42*s,k*.2+.03,.16,1.35);
+ for(let j=1;j<=7;j++)wall(0xe3e8df,9.42*s,-1.24,9.42*s,1.24,.16+j*.19,.024);
+ fence(s*9.53,-6.8,s*9.53,6.8,2.44,rail,.13,7)
+ }}
 
 set("Orklahallen");set("Garderober");
 set("Parkering");
-flat(0x9b9f9e,.036,[-481,-97],[-464,-122],[-458,-105],[-380,-58],[-397,-29],[-482,-37]);
+flat(0x9b9f9e,.036,nw(64,245),nw(244,253),nw(271,319),[-380,-58],[-397,-29],nw(74,399),nw(51,319));
+path(0x9b9f9e,[nw(69,272),nw(31,263)],5.6,.058);
 function car(x,y,a){frame(x,y,a);let c=pick([0x4b5762,0xe4e1d8,0xc4c9cf,0x303e48,0x435c6a,0xa94934]);box(c,0,0,1.88,4.38,.26,.79);box(0x405764,0,.1,1.69,2.71,1.04,.51,c);box(c,0,.1,1.63,2,1.53,.083);for(let k of [-1,1]){box(snow,.64*k,2.202,.44,.056,.61,.19);for(let i of [-1,1])box(ink,.902*k,1.41*i,.17,.63,.107,.44)}}
 for(let k=0;k<3;k++)for(let i=0;i<(k==2?12:17);i++){
 let x=-470+11*k+i*2.95,y=-85+11.5*k+i*.69;
 frame(x,y,.23);rect(snow,1.48,0,.11,5.3,.066);if(rnd()<.61)car(x,y,.23)}
 for(let n=0;n<6;n++)rnd();
 set("Aktivitetspark");
-set("Skatepark og sykkelbane",-319.6,-27.7,-1.075);
-rect(0x999e9f,0,56,43,18.6,.136);
-for(let [x,y,u,v] of [[-21,46.48,-21,53],[-21,53,20.7,53],[20.7,53,20.7,46.38]]){
-fence(x,y,u,v,3,0x596468,.13,2);let n=Math.round(H(x-u,y-v)/.32);
-for(let k=1;k<n;k++){let a=x+(u-x)*k/n,b=y+(v-y)*k/n;wall(0x6e787b,a,b,a+.012,b+.011,.15,2.98)}
-for(let j=1;j<12;j++)wall(0x6e787b,x,y,u,v,j*.25,.013)}
-for(let x of [-18,-4,10])for(let y of [48.15,51.3])line(snow,x,y,x+8,y,.07,.148);
+set("Tennisbane",-319.6,-27.7,-1.075);
+{
+ const x=-3.8,y=56.2;
+ rect(0x687b72,x,y,36.4,18.35,.136);rect(0xa27664,x,y,34.5,17.5,.16);
+ rect(0xad735d,x,y,23.77,10.97,.168);
+ for(let d of [-1,1]){
+ for(let off of [4.115,5.485])rect(snow,x,y+d*off,23.87,.1,.18);
+ rect(snow,x+11.885*d,y,.096,11,.18);
+ rect(snow,x+6.4*d,y,.088,8.23,.18);
+ rect(snow,x+11.75*d,y,.29,.1,.18);
+ pole(ink,x,y+d*6.4,.15,.061,1.1);
+ for(let i=0;i<32;i++){
+ let a=y+d*i*.2;wall(ink,x,a,x,a+.025,.18,.91+i*.005)}
+ for(let i=0;i<9;i++)wall(ink,x,y,x,y+d*6.4,.21+i*.105,.018);
+ face(snow,[x,y,1.08],[x,y+d*6.4,1.235],[x,y+d*6.4,1.30],[x,y,1.145]);
+ for(let [u,v,m,n] of [[x+d*18,-9,x+d*18,9],[x-18,9*d,x+18,9*d]]){
+ v+=y;n+=y;fence(u,v,m,n,3.12,0x394f48,.15,9);
+ let count=H(u-m,v-n)/.36;
+ for(let j=1;j<count;j++){
+ let a=u+(m-u)*j/count,b=v+(n-v)*j/count;
+ wall(rail,a,b,a+.013,b+.013,.16,3.1)}
+ }}
+ rect(snow,x,y,12.8,.091,.183)}
+set("Skateparken",-319.6,-27.7,-1.075);
+rect(0x999e9f,-.45,73.78,40.7,13.81,.13);
+
 for(let s of [-1,1]){
-let x=s*17.32,y=s>0?57.8:60.9,w=4.23,h=s>0?2.45:1.87;
+frame(-319.6+14.4*sin(1.075),-27.7+14.4*cos(1.075),-1.075);let x=s*17.32,y=s>0?57.8:60.9,w=4.23,h=s>0?2.45:1.87;
 box(0xa34332,x+s*.72,y,1.44,w,.14,h,0xde7644);
 for(let i=0;i<14;i++){let a=i/14,b=(i+1)/14,p=x-s*a*3.9,q=x-s*b*3.9,z=.14+h*(1-a)**2,t=.14+h*(1-b)**2;
 face(0xd16a44,[p,y-w/2,z],[p,y+w/2,z],[q,y+w/2,t],[q,y-w/2,t]);
@@ -157,20 +232,42 @@ for(let y of [56.6,60.6])face(red,[x,y,.14],[x,y,.98],[x*4,y,.14])}
 box(red,0,58.6,2.6,4,.14,.84,0xb2afb1);box(steel,5.52,63,6.4,.11,.74,.1);
 for(let x of [2.44,5.52,8.6])pole(ink,x,63,.14,.049,.61);
 box(red,-7.34,55,4.9,.99,.14,.39,0xbb6151);
-for(let i of [-1,1])for(let j=0;j<5;j++){
-let x=-4.7+i*6.24+j*3.87,y=71.6+j*6.88-i*2.8;
-pole(0x7ea152,x,y,-.07,5.36,1.42,2.15,14);
-for(let s of [-1,1])face(0x8c8a79,[x-s*1.88,y+s,1.37],[x+s*1.88,y-s,1.37],[x+s*3.81,y+s*2.44,.115],[x+s*.054,y+s*4.44,.115])}
-path(0x8c8a79,[[-12.89,71],[-13.6,66.1],[-8,65.16],[-1,65.3],[1.6,66.2]],2.35,.138);
-path(0x8c8a79,[[6,100],[10,104.2],[18,100],[21.4,96],[19,92]],2.35,.138);
+set("BMX-bane",-318.36,-29.99,-1.075);
+{
+ // En sammenhengende rundløype med to indre forbindelser.
+ function loop(ps,closed,bumps){
+ let samples=[],n=ps.length,at=i=>ps[closed?(i+n)%n:Math.max(0,Math.min(n-1,i))],len=0;
+ for(let i=0;i<(closed?n:n-1);i++)for(let j=0;j<12;j++){
+ let t=j/12,a=at(i-1),b=at(i),c=at(i+1),d=at(i+2);
+ let p=b.map((v,k)=>v+.5*t*((c[k]-a[k])+t*(2*a[k]-5*v+4*c[k]-d[k]+t*(3*v-3*c[k]+d[k]-a[k]))));
+ samples.push(p)}
+ samples.push(closed?ps[0]:ps[n-1]);
+ let dist=[0],total=samples.length-1;
+ for(let i=1;i<=total;i++){
+ let a=samples[i-1],b=samples[i];len+=H(a[0]-b[0],a[1]-b[1]);dist.push(len)}
+ let last;
+ for(let i=0;i<=total;i++){
+ let [x,y,bank]=samples[i],a=samples[i?i-1:closed?total-1:0],b=samples[i<total?i+1:closed?1:total],
+ dx=b[0]-a[0],dy=b[1]-a[1],l=H(dx,dy);
+ let bump=bumps.reduce((z,[p,h,w])=>z+h*Math.exp(-(((dist[i]-p)/w)**2)),0);
+ let edge=[-2.45,-1.19,-1.03,0,1.03,1.19,2.45].map(o=>{
+ let h=Math.abs(o)>2?0.016:.159+bump+Math.max(0,-o)*bank+(closed?0:.024);
+ return [x-o*dy/l,y+o*dx/l,h]});
+ if(last)for(let k=0;k<6;k++)face([0x739653,0x93846b,0xc1ad8e,0xc1ad8e,0x93846b,0x739653][k],last[k],last[k+1],edge[k+1],edge[k]);
+ last=edge}}
+ loop([[-13,84,0],[-4,84,0],[8,85,0],[17,87,.26],[20,90,.62],[18,94,.38],[8,99,0],[-5,105,0],[-16,112,.03],[-22,118,.39],[-26,118,.64],[-28,114,.34],[-26,104,0],[-24,94,.07],[-20,87,.43]],true,[[4,.53,1.65],[10,.64,1.62],[16,.61,1.68],[23,.48,1.7],[41,.54,1.72],[49,.48,1.6],[66,.49,1.6],[72,.51,1.6],[88,.58,1.7],[95,.46,1.63]]);
+ loop([[-25.6,102,0],[-22,107,.08],[-19,107,.24],[-16,101,0],[-12,90,0],[-8,84,0]],false,[[12,.44,1.75],[18,.54,1.55]]);
+ loop([[-13,93,0],[-11,97,.25],[-5,99,.16],[5,100.6,0]],false,[[10,.53,1.54]]);
+ path(0xb2a48e,[[-17,80],[-16,84],[-15,84.4]],2.2,.166);
+}
 
 set("Trær og hekker");
 for(let i=0;i<42;i++){let x=-225+i*4;let y=-156-(x+224)*.075;box(reed,x,y,4.12,1.7,.03,1.86);if(i%4===0)tree(x,y-2,6+rnd()*5)}
 for(let j=0;j<27;j++)tree(14+j*1.24,111-j*1.93,8+rnd()*6,0,j%3!=0);
 for(let j=0;j<15;j++)tree(61+1.3*sin(j),-82+j*7.7,5+rnd()*4);
 
-for(let j=0;j<9;j++)tree(-224,-50+j*11,4+rnd()*2);
-for(let [x,y] of [[-255,36],[-240,46],[-234,49],[-217,55],[-430,-36],[-459,-41],[-318,-98],[-303,-95],[-259,-85],[-246,-85],[-160,83],[-151,85],[-55,95],[-50,98],[-8,106]])tree(x,y,5+rnd()*4);
+for(let j of [0,1,2,8])tree(-224,-50+j*11,4+rnd()*2);
+for(let [x,y] of [[-217,55],[-430,-36],[-459,-41],[-318,-98],[-303,-95],[-259,-85],[-246,-85],[-160,83],[-151,85],[-55,95],[-50,98],[-8,106]])tree(x,y,5+rnd()*4);
 for(let i=0;i<8;i++){let x=-229-i*12,y=-71-i*1.6;pole(ink,x,y,.04,.075,5.3);box(ink,x,y,.9,.27,5.32,.13)}
 
 const letters={A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],G:[14,17,16,23,17,17,14],H:[17,17,17,31,17,17,17],I:[14,4,4,4,4,4,14],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],N:[17,25,25,21,19,19,17],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],V:[17,17,17,17,17,10,4]};
@@ -504,7 +601,7 @@ for(let [x,y] of [[12,69.4],[19,84.75],[58,74],[76,86],[85,69],[106,58],[117,43]
 
 // Området langs Gammelosen
 set("Gammelosen");bath();
-let coast=[[110,-20.77,109.9],[115.7,-15.5,114.5],[140.2,7.6,131.5],[156.7,50.9,138.15],[177.5,94.9,154.6],[188,128.03,178],[191,137.5,190.94]];
+let coast=[[124,-6.8,123.5],[140.2,7.6,131.5],[156.7,50.9,138.15],[177.5,94.9,154.6],[188,128.03,178],[191,137.5,190.94]];
 for(let j=1;j<coast.length;j++){
 let [l,y,x]=coast[j-1],[r,t,u]=coast[j];
 flat(0x416d87,.039,[l,y],[x,y],[u,t],[r,t]);
@@ -514,9 +611,7 @@ path(0x91999a,[[124,38],[127,52],[133,70],[145,94],[156,108],[171,118]],3.4,.15)
 path(0x898f91,[[130,63],[133,70],[123,74],[115,81],[94,98],[86,110]],3.25,.163);
 for(let [x,y] of [[126,45],[132,63],[139,82],[145,93]]){for(let k of [-1,1])box(graphite,x,y+k*.94,.48,.1,.096,.42);box(wood,x,y,.62,2.35,.51,.09);box(wood,x-.28,y,.095,2.35,.64,.35)}
 for(let [x,y] of [[113,53],[128,64],[124,82],[116,89],[104,85],[85,84],[73,77],[89,79],[87,96],[80,107],[85,129],[100,112],[74,122],[13,60],[-5,57],[17,-8],[50,-4],[86,-1],[107,3]]){pole(0x715738,x,y,.05,.07,2.7);pole(0x61834a,x,y,1.62,.64,1.84,.98,7);pole(0x789655,x,y,3.46,.98,1.36,.22,7)}
-set("Gammelosveien");bath();
-path(0x858c8e,[[-6,-16],[24,-14],[64,-10],[96,-5],[108,1],[114,7],[122,15]],5.8,.125);
-for(let i=0;i<15;i++){let x=4+i*6.92,y=-10.72+i*.78;pole(steel,x,y,.06,.067,.83);if(i<14)wall(steel,x,y,x+6.92,y+.78,.65,.23)}
+bath();
 set("Hovedinngang");
 for(let i=0;i<7;i++){let x=9+i*1.38;box(0x7d9d50,x,64.5,1.32,1.02,.115,.66)}
 for(let j=0;j<3;j++){let x=2.8-j*2.1;rect(snow,x,42,.112,9,.163)}
@@ -529,7 +624,7 @@ for(let y of [72.54,78.34]){pole(black,44.53,y,.115,.238,.77);pole(rail,44.53,y,
 for(let j=0;j<4;j++){let x=34.5+j*1.7;pole(graphite,x,81.3,.12,.046,.78);box(wood,x,81.3,1.6,.49,.48,.078)}
 set("Parkering");bath();
 flat(0x9b9f9e,.05,[-14,-16],[-1,-16],[-1,45],[-18,57]);
-path(asph,[[-12,-16],[-6,-16],[13,-15]],5.8,.13);
+
 path(0xabafa8,[[25,-6],[51,-3],[87,1],[108,4],[116,10]],2.4,.136);
 flat(0xb9bdb6,.068,[-9,6],[0,6],[0,15],[8,15],[8,46],[-10,55]);
 for(let j=0;j<8;j++){let y=20+j*3.35;line(snow,1,y,6.24,y,.099,.134)}
@@ -987,7 +1082,7 @@ cv.addEventListener('webglcontextlost',e=>e.preventDefault());
 let lastPlace=28,current=[-191,-31,640,-22,46],moving=false,pending=0,detail=0,W=1,hgt=1,mode=28;
 const fit=(az,el)=>{
 let r=axes(az*deg,el*deg),x0=1e4,y0=1e4,x1=-1e4,y1=-1e4;
-for(let [x,p,q] of slices)for(let z of [p,q]){let a=dot(r[0],[x,0,z]),b=dot(r[1],[x,-1,z]);x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b)}
+for(let [x,p,q] of [...slices,...boundary5.map(([a,b])=>[a,b,b])])for(let z of [p,q]){let a=dot(r[0],[x,0,z]),b=dot(r[1],[x,-1,z]);x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b)}
 let u=(x1+x0)*.5,v=(y0+y1)*.5/sin(el*deg);
 return [r[0][0]*u-r[0][2]*v,r[0][2]*u+r[0][0]*v,Math.max((x1-x0)*1.075,(y1-y0)*1.09*W/hgt),az,el,1]};
 function localView(x,y,w,a,e,h){return [bx+cos(ba)*x-sin(ba)*y,by+sin(ba)*x+cos(ba)*y,w,a-55.348,e,h]}
@@ -1001,6 +1096,9 @@ let factor=vertical?Math.max(1.08,.58*hgt/W,737/hgt):Math.max(1,W/hgt/1.75);
 let b=axes(current[3]*deg,current[4]*deg)[2],r=(factor-1)*current[5]/b[1];
 current[0]+=r*b[0];current[1]+=r*b[2];current[5]*=factor}
 toFly();choose(i===29||i===30?'look':'free');lastPlace=i;draw(false);return}
+if(i>=38||i===7){
+ let [x,y,l,a]=({38:[-102,71,80,-34],39:[-272,-.4,61,-37],40:[-239,24,76,-37],7:[-255,6,67,-37]})[i];
+ current=[x,y,Math.max(l,l*(i===40?1.14:i===38?1.02:.83)*W/hgt),a,64,1];toFly();choose('free');lastPlace=i;draw(false);return}
 if(i>=35){
 let portrait=W<hgt;
 current=i===35?(portrait?[-68,-80,66,13,6]:[-60,-83,63,14,4.8]):i===36?[-4,-126,-46,6,7.5]:[34,26,34,12,5.5];
@@ -1169,7 +1267,7 @@ const spots=[
 [33,'Slitebanen',-96,0,-3],[34,'Bankløkka',-86,0,-118],[23,'Nedre Rømme',10,11,-148],
 [35,'Dommerbua',-49,3.11,-88.55,205],[30,'Klubbhuset',-54,5,-59,230],
 [36,'Garasjene',-18,9,-137,184],[37,'Betongtribunen',48,1.5,0,345],
-[24,'Skibrua',-40.3,8,-144.6,215],[7,'Skateparken',-254,0,-17,320],[13,'Folkehelsesenteret',-400,17,-109,150],
+[24,'Skibrua',-40.3,8,-144.6,215],[7,'Skateparken',-255,1,7,370],[38,'Ballbinger',-102,1,71,610],[39,'Tennisbane',-272,1,2,440],[40,'BMX-bane',-238,1,24,455],[13,'Folkehelsesenteret',-400,17,-109,150],
 [22,'Klatrehallen',-330,17,-70,140],[8,'Aktivitetsparken',-277,0,-126,330]];
 let showNames=true;
 const nodes=spots.map(([i,name])=>{let b=document.createElement('button');b.className='pin';b.textContent=name;b.dataset.place=i;b.onclick=e=>{if(!e.detail)go(i)};Q('#pins').append(b);return b});
