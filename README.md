@@ -14,10 +14,9 @@ Interaktiv 3D-modell. Åpne index.html i en moderne nettleser. Modellen og grafi
 
 ## Navigasjon
 
-- Velg et stedsnavn i modellen eller søk i **Finn sted**. Bruk **Oversikt** for å komme tilbake.
-- **Flytt** lar deg dra kartet direkte. Dobbelttrykk på et sted for å komme nærmere. Velg **Se rundt** for å snu deg, bruk styrespaken for å flytte deg og pilene for å endre høyden. På tastatur bruker du WASD og E/Q etter å ha klikket i modellen. Hold Shift for høyere fart.
-- **Drei** roterer rundt et punkt. Dra med to fingre eller høyre museknapp for å flytte utsnittet.
-- **Øyehøyde** fra startutsnittet tar deg til løpebanen. Fra andre vinkler senkes kameraet mot terrenget. Det er ingen kollisjonssperrer.
+- Trykk på stedsnavnene i kartet. Zoom inn for å få frem mindre bygninger og betongtribunen. Bruk **Oversikt** for å komme tilbake.
+- **Flytt** lar deg dra kartet direkte. Dobbelttrykk på et sted for å komme nærmere. Velg **Se rundt** for å snu deg. På tastatur bruker du WASD etter å ha klikket i modellen. Hold Shift for høyere fart.
+- **Drei** roterer rundt et punkt. Vri to fingre eller dra med høyre museknapp for å dreie. Dra med to fingre opp og ned for å endre vinkelen.
 - **Last ned** lager PNG, GLB eller USDZ direkte i nettleseren.
 
 ## Innhold
