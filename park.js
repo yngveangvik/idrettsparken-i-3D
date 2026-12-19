@@ -916,15 +916,15 @@ if(i===28){
 let factor=vertical?Math.max(1.08,.58*hgt/W,737/hgt):Math.max(1,W/hgt/1.75);
 let b=axes(current[3]*deg,current[4]*deg)[2],r=(factor-1)*current[5]/b[1];
 current[0]+=r*b[0];current[1]+=r*b[2];current[5]*=factor}
-selector.value=i;draw(false);return}
-if(i>=31){let [x,z,a]=[[-166,-108,88],[-176,-6,9],[-96,-3,9],[-86,-118,9]][i-31];current=[x,z,Math.max(108,132*W/hgt)*(i===34?.67:1),a,59,1];selector.value=i;draw(false);return}
+toFly();choose(i===29||i===30?'look':'free');selector.value=i;draw(false);return}
+if(i>=31){let [x,z,a]=[[-166,-108,88],[-176,-6,9],[-96,-3,9],[-86,-118,9]][i-31];current=[x,z,Math.max(108,132*W/hgt)*(i===34?.67:1),a,59,1];toFly();choose(i===29||i===30?'look':'free');selector.value=i;draw(false);return}
 let ar=W/hgt,phone=ar<1.1;
 current=[fit(phone?-61:-22,phone?49:46),fit(-36.87,90),[-94,-34,Math.max(phone?332:350,240*ar),phone?-62:-13,54],[-1,-9,Math.max(143,157*ar),-11,43],[-2,-95,Math.max(92,69*ar),-6,19,3],[-343,-83,Math.max(225,195*ar),39,46],[-370,-59,Math.max(75,49*ar),36,17,5],[-254,-17,Math.max(151,91*ar),-33,31],[-277,-126,Math.max(125,93*ar),-12,47],...[[-370.499,-116.536,147,-84.35,26,4.7],[-368.43,-140.634,113,-129.35,8,5.4],localView(45,76,37,87,6,4.5),localView(56,78,58,-77,15,4),[-399.836,-103.992,91,44.65,10,7.5],[-403.84,-129.856,132,142.65,15,6],[-369.108,-116.79,148,-53.85,89.99,2]],localView(48,77,Math.max(48,ar*35),18.48,90,2),localView(42,105,Math.max(164,ar*233),18.48,90,2),localView(27,137,Math.max(181,ar*104),-127,33,5),localView(17,145,Math.max(135,ar*67),69,23,4),localView(49,168,Math.max(116,ar*66),-67,23,5),localView(21,190,Math.max(86,ar*49),14,14,4),localView(44,117,Math.max(64,ar*45),-119,21,8),[-14,-140,Math.max(94,ar*69),-145,34,4],[-40.3,-144.6,Math.max(22,ar*17),-114,8,7.94],[-10,-136,Math.max(90,ar*77),-36.87,90,3],[0,-117,Math.max(58,ar*34),-9,13,4],[-9,-134,Math.max(62,ar*38),144,29,5]][i].slice();if(i===9&&phone)current=[-374.7,-119.1,123,-110,35,4.7];if(i===15)current[2]=Math.max(135,ar*125);
-selector.value=i;draw(false)}
+toFly();choose(i===29||i===30?'look':'free');selector.value=i;draw(false)}
 function draw(fast){
 let free=!!current[6];Q('#ork-pad').hidden=!free;Q('#ork-rule').hidden=free;
 Q('#ork-alt').textContent=current[5]?.toFixed(1).replace('.',',')+' m';
-Q('#free').setAttribute('aria-pressed',free);Q('#orbit').setAttribute('aria-pressed',!free);
+
 Q('section').classList.toggle('compact',mode!==28);
 moving=fast;
 if(pending)return;
@@ -938,26 +938,88 @@ Q('#ork-north').style.transform='rotate('+(-current[3]-36.87)+'deg)';
 })}
 function size(){
 let w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||(w===W&&h===hgt))return;W=w;hgt=h;
-if(mode>=0)preset(mode);else draw(false)}
-let fingers=new Map(),last=null;
+if(W&&current[6])draw(false);else preset(mode)}
+const fingers=new Map();
+let last=null,action='free',pivot=null,tap=null,priorTap=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const focal=()=>Math.max(W*.725,hgt*.78);
+const eye=()=>[current[0],current[5],current[1]];
+function putEye([x,y,z]){current[0]=x;current[5]=Math.max(.25,y);current[1]=z;mode=-1}
+function ray(x,y){
+const [right,down,back]=axes(current[3]*deg,current[4]*deg);
+return back.map((v,i)=>-v+((x-W/2)*right[i]+(y-hgt/2)*down[i])/focal())}
+function project(x,y){
+const p=eye(),r=ray(x,y);
+let t=-p[1]/r[1];
+if(t<=0||t>Math.max(70,p[1]*5))return null;
+return p.map((n,i)=>n+r[i]*t)}
+function center(){
+let p=project(W/2,hgt/2);
+if(p)return p;
+let dir=ray(W/2,hgt/2);
+return eye().map((n,i)=>n+dir[i]*Math.max(16,current[5]*1.6))}
+function drag(x,y,u,v){
+let p=project(x,y),q=project(u,v);
+if(p&&q&&current[4]>10&&H(p[0]-q[0],p[2]-q[2])<Math.max(16,current[5]*.65)){
+putEye(eye().map((n,i)=>n+p[i]-q[i]))
+}else{let speed=Math.max(current[5]*1.6,14)/focal();step((x-u)*speed,(v-y)*speed,0)}}
+function zoom(k,x=W/2,y=hgt/2){
+const p=project(x,y);
+if(p&&current[4]>10){
+let ratio=Math.max(.35/current[5],k);
+putEye(eye().map((n,i)=>p[i]+ratio*(n-p[i])))
+}else{let r=ray(x,y);putEye(eye().map((n,i)=>n-r[i]*Math.log(k)*Math.max(8,current[5])))}
+}
+function turn(dx,dy,around){
+if(!around){
+ current[3]-=dx;current[4]=clamp(current[4]-dy,-90,90);mode=-1;return}
+let target=pivot||center(),d=H(...minus(eye(),target));
+current[3]+=dx;current[4]=clamp(current[4]+dy,Math.asin(clamp((.26-target[1])/d,-1,1))/deg,90);
+const back=axes(current[3]*deg,current[4]*deg)[2];
+putEye(target.map((n,i)=>n+d*back[i]))}
+function choose(id){action=id;pivot=null;for(let k of ['free','orbit','look'])Q('#'+k).setAttribute('aria-pressed',id===k);cv.focus({preventScroll:true})}
 function sample(){
-let v=[...fingers.values()];if(!v.length)return null;
-let [[x,y],[a,b]=[x,y]]=v;return [(x+a)*.5,(y+b)*.5,H(a-x,b-y),v.length]}
-function zoom(k){if(current[6]){let r=-Math.log(k)*Math.max(5,current[5]),e=current[4]*deg;step(0,r*cos(e),-r*sin(e));return}current[2]=Math.min(1060,Math.max(16,current[2]*k));mode=-1}
-function pan(dx,dy){let a=current[3]*deg,f=current[2]/W,l=dy/Math.max(.19,sin(current[4]*deg));
-current[0]-=f*(cos(a)*dx-sin(a)*l);current[1]-=f*(sin(a)*dx+cos(a)*l)}
-cv.oncontextmenu=e=>e.preventDefault();
-cv.onpointerdown=e=>{cv.focus({preventScroll:true});cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);last=sample()};
-cv.onpointermove=e=>{if(!fingers.has(e.pointerId))return;
-fingers.set(e.pointerId,[e.clientX,e.clientY]);let a=sample(),dx=a[0]-last[0],dy=a[1]-last[1];
-if(current[6]){
-if(a[3]===2||e.shiftKey||e.buttons===2){if(a[2]>2&&last[2]>2)zoom(last[2]/a[2]);let f=Math.max(6,current[5])/W;step(-dx*f,dy*f,0)}
-else{current[3]-=dx*.29;current[4]=Math.max(-90,Math.min(90,current[4]-dy*.29))}
-}else if(a[3]===2||e.shiftKey||e.buttons===2){if(a[2]>2&&last[2]>2)zoom(last[2]/a[2]);pan(dx,dy)}
-else{current[3]+=dx*.38;current[4]=Math.max(3,Math.min(90,current[4]+dy*.29))}
+let [[x,y],[a,b]=[x,y]]=[...fingers.values()];return [(x+a)/2,(y+b)/2,H(a-x,b-y),Math.atan2(b-y,a-x)]}
+function point(e){let r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+function begin(e){
+if(fingers.size>=2)return;
+cv.focus({preventScroll:true});cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,point(e));last=sample();
+tap=fingers.size===1?[...last,performance.now(),e.target.closest('.pin')]:null;
+pivot=center();if(!tap)priorTap=null}
+cv.onpointerdown=begin;Q('#pins').onpointerdown=begin;
+cv.oncontextmenu=Q('#pins').oncontextmenu=e=>e.preventDefault();
+cv.onpointermove=e=>{
+if(!fingers.has(e.pointerId))return;
+fingers.set(e.pointerId,point(e));let a=sample(),dx=a[0]-last[0],dy=a[1]-last[1];
+if(tap&&H(a[0]-tap[0],a[1]-tap[1])<4)return;
+tap=null;
+if(fingers.size===2){
+ if(a[2]>8&&last[2]>8){
+ let twist=a[3]-last[3];twist=Math.atan2(sin(twist),cos(twist))/deg;
+ let lock=project(last[0],last[1]);
+ zoom(last[2]/a[2],last[0],last[1]);
+ current[3]-=twist;current[4]=clamp(current[4]+dy*.19,-90,90);
+ let after=project(a[0],a[1]);
+ if(lock&&after&&current[4]>10)putEye(eye().map((n,i)=>n+lock[i]-after[i]));
+ else step(-dx*Math.max(10,current[5])/focal(),0,0)
+ }
+}else if(e.buttons===4||e.shiftKey)drag(...last.slice(0,2),a[0],a[1]);
+else if(e.buttons===2||action==='orbit')turn(dx*.32,dy*.26,true);
+else if(action==='look')turn(dx*.29,dy*.26,false);
+else drag(last[0],last[1],a[0],a[1]);
 last=a;mode=-1;draw(true)};
-cv.onlostpointercapture=cv.onpointerup=cv.onpointercancel=e=>{fingers.delete(e.pointerId);last=sample();draw(false)};
-cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(Math.sign(e.deltaY)*Math.min(.24,Math.abs(e.deltaY)*.002)));draw(true);clearTimeout(detail);detail=setTimeout(()=>draw(false),140)},{passive:false});
+cv.onlostpointercapture=cv.onpointerup=cv.onpointercancel=e=>{
+if(!fingers.delete(e.pointerId))return;
+if(e.type==='pointerup'&&tap&&performance.now()-tap[4]<450){
+ let [x,y,,,time,pin]=tap;
+ if(pin)go(+pin.dataset.place);
+ else if(priorTap&&time-priorTap[2]<340&&H(x-priorTap[0],y-priorTap[1])<28){
+ let p=project(x,y);if(p&&current[4]>10){let b=axes(current[3]*deg,current[4]*deg)[2];putEye(p.map((v,i)=>v+b[i]*Math.max(2,current[5]*.48/b[1])))}
+ else zoom(.49,x,y);priorTap=null
+ }else priorTap=[x,y,time]}
+tap=null;pivot=center();last=fingers.size?sample():null;draw(false)};
+cv.addEventListener('wheel',e=>{e.preventDefault();let d=e.deltaY*(e.deltaMode?16:1);zoom(Math.exp(clamp(d*.002,-.32,.32)),...point(e));draw(true);clearTimeout(detail);detail=setTimeout(()=>draw(false),150)},{passive:false});
+
 selector.onchange=()=>preset(+selector.value);
 Q('#ork-home').onclick=()=>{preset(28);cv.focus()};
 Q('#ork-in').onclick=()=>{zoom(.75);draw(false)};
@@ -989,16 +1051,11 @@ if(current[6])return;
 let [x,z,l,a,e,y=1]=current,b=axes(a*deg,e*deg)[2],r=l*Math.max(.725,.78*hgt/W);
 current=[x+b[0]*r,z+b[2]*r,1,a,e,y+b[1]*r,true];mode=-1
 }
-toggle.onclick=()=>{
-if(current[6]){
-let [x,z,l,a,e,y]=current,r=Math.max(10,y/Math.max(.25,sin(e*deg))),b=axes(a*deg,e*deg)[2];
-current=[x-r*b[0],z-r*b[2],r/Math.max(.725,.78*hgt/W),a,Math.max(8,e),y-r*b[1]];mode=-1
-}else toFly();
-draw(false)};
-Q('#ork-ground').onclick=()=>{if(+selector.value===28&&mode===28){go(29);return}
-toFly();if(current[4]>14&&current[5]>10){
-let r=Math.max(0,current[5]/Math.tan(current[4]*deg)-Math.min(28,current[5]*.7));step(0,r,0)}
-current[4]=0;current[5]=current[1]<-100&&current[0]>-48&&current[0]<44?5.45:1.8;mode=-1;draw(false)};
+Q('#ork-ground').onclick=()=>{
+if(mode===28){go(29);return}
+if(current[4]>10&&current[5]>6){
+let p=center(),a=current[3]*deg,d=Math.min(19,current[5]*.7);putEye([p[0]-d*sin(a),1.8,p[2]+d*cos(a)])}
+current[4]=0;current[5]=current[1]<-100&&current[0]>-48&&current[0]<44?5.45:1.8;mode=-1;choose('look');draw(false)};
 function run(){
 if(tickId)return;
 prev=performance.now();tickId=requestAnimationFrame(tick)}
@@ -1006,14 +1063,16 @@ function tick(t){
 tickId=0;
 let key=(a,b)=>+(held.has(a)||held.has(b)),x=vx+key('d','arrowright')-key('a','arrowleft'),z=vz+key('w','arrowup')-key('s','arrowdown'),u=up-dn+key('e')-key('q');
 if(!current[6]||!(x||z||u)){draw(false);return}
-let dist=Math.min(.12,(t-prev)/1000)*(5+current[5]*.76)*(held.has('shift')?2.7:1);prev=t;
+let dist=clamp((t-prev)/1000,0,.095)*(4+current[5]*.53)*(held.has('shift')?2.7:1);prev=t;
 step(x*dist,z*dist,u*dist);draw(true);tickId=requestAnimationFrame(tick)}
 function clearMoves(){held.clear();vx=vz=up=dn=0;knob.style.transform='none'}
 window.addEventListener('blur',clearMoves);
 root.addEventListener('keydown',e=>{
 let k=e.key.toLowerCase();
 if(document.querySelector('dialog[open]')||!current[6]||e.target.tagName==='SELECT'||e.ctrlKey||e.altKey||e.metaKey||!['w','a','s','d','q','e','shift','arrowleft','arrowright','arrowup','arrowdown'].includes(k))return;
-e.preventDefault();held.add(k);run()});
+e.preventDefault();
+if(!held.has(k)){let d=Math.max(.22,current[5]*.016);step(d*(+['d','arrowright'].includes(k)-['a','arrowleft'].includes(k)),d*(+['w','arrowup'].includes(k)-['s','arrowdown'].includes(k)),d*((k==='e')-(k==='q')));draw(true)}
+held.add(k);run()});
 window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));
 for(let el of [stick,Q('#ork-up'),Q('#ork-down')]){
 let pointer=null;
@@ -1023,7 +1082,7 @@ if(el===stick){
 let r=el.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,z=e.clientY-r.top-r.height/2,l=Math.max(29,H(x,z));vx=x/l;vz=-z/l;knob.style.transform='translate('+vx*29+'px,'+(-vz*29)+'px)'
 }else if(el.id==='ork-up')up=1;else dn=1;
 run()}
-el.onpointerdown=e=>{cv.focus({preventScroll:true});pointer=e.pointerId;el.setPointerCapture(pointer);drive(e);if(el!==stick){step(0,0,(up-dn)*Math.max(.18,current[5]*.025));draw(true)}};
+el.onpointerdown=e=>{cv.focus({preventScroll:true});pointer=e.pointerId;el.setPointerCapture(pointer);drive(e);if(el===stick){step(vx*.28,vz*.28,0);draw(true)}else{step(0,0,(up-dn)*Math.max(.18,current[5]*.025));draw(true)}};
 el.onpointermove=drive;
 el.onpointerup=el.onlostpointercapture=el.onpointercancel=e=>{if(pointer!==e.pointerId)return;pointer=null;
 if(el===stick){vx=vz=0;knob.style.transform='none'}else if(el.id==='ork-up')up=0;else dn=0;draw(false)};
@@ -1049,12 +1108,11 @@ for(let [id,panel] of [['search','find'],['help','guide'],['export','files']]){
 let modal=Q('#'+panel);
 Q('#'+id).onclick=()=>{clearMoves();modal.showModal();if(panel==='find'){Q('#filter').value='';list();Q('#filter').focus()}};
 modal.querySelector('.close').onclick=()=>modal.close();modal.onclick=e=>{let b=modal.getBoundingClientRect();if(e.target===modal&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))modal.close()}}
-Q('#free').onclick=()=>{if(!current[6])toggle.click();cv.focus()};
-Q('#orbit').onclick=()=>{if(current[6])toggle.click();cv.focus()};
+for(let id of ['free','orbit','look'])Q('#'+id).onclick=()=>choose(id);
 Q('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.fullscreenEnabled)await document.documentElement.requestFullscreen();else document.body.classList.toggle('immersive')}catch{document.body.classList.toggle('immersive')}};
 const spots=[[3,'Hovedbanen',0,0,0],[9,'Orklandbadet',-377,14,-115],[18,'Orklahallen',-320,13,-29],[26,'Flerbrukshuset',0,10,-117],[31,'Orkla Mardahl',-166,0,-108],[32,'Elkem Thamshavn',-176,0,-6],[33,'Slitebanen',-96,0,-3],[34,'Bankløkka',-86,0,-118],[30,'Klubbhuset',-54,5,-59],[7,'Skateparken',-254,0,-17]];
 let showNames=true;
-const nodes=spots.map(([i,name])=>{let b=document.createElement('button');b.className='pin';b.textContent=name;b.onclick=()=>go(i);Q('#pins').append(b);return b});
+const nodes=spots.map(([i,name])=>{let b=document.createElement('button');b.className='pin';b.textContent=name;b.dataset.place=i;b.onclick=e=>{if(e.detail===0)go(i)};Q('#pins').append(b);return b});
 Q('#markers').onclick=()=>{showNames=!showNames;labels()};
 function labels(){
 let [x,z,l,a,e,y=1.5,fly]=current,r=axes(a*deg,e*deg),placed=[],small=W<760;

@@ -30,3 +30,11 @@ section.compact h1{display:none}section.compact .glass{min-width:0;height:44px}
 @media(max-height:480px) and (max-width:510px){aside .white:last-child{display:none}.bar button{padding:4px 5px}.bar{max-width:100%}}
 @media(max-height:550px) and (min-width:560px){header{display:flex;position:absolute;left:calc(var(--edge) + 178px);top:10px;z-index:2;background:var(--navy);padding:0 3px;border-radius:12px}header .brand{display:none}header nav button{min-width:40px}body.immersive header{display:none}}
 @media(max-height:550px){section.compact .glass{min-width:0}#ork-alt{min-width:48px}}
+
+.pin{touch-action:none;user-select:none;-webkit-user-select:none}
+#ork-pad{pointer-events:none}#ork-pad button{pointer-events:auto}
+@media(max-width:950px){.bar button{padding-inline:8px}}
+@media(max-width:800px){.bar button{min-width:44px;padding-inline:6px}.bar{width:min(96%,395px);justify-content:space-evenly}#ork-reset{display:none}}
+@media(min-width:761px) and (max-width:820px){.bar{width:auto}.bar button{font-size:12px}}
+@media(max-width:370px){.bar button{font-size:10px;padding-inline:3px}}
+@media(max-height:550px) and (max-width:550px){#ork-stick,#ork-lift{bottom:70px}}
