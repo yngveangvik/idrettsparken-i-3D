@@ -1,16 +1,17 @@
 <!doctype html>
 <html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#001a36">
 <title>Idrettsparken i 3D · Orkanger Idrettsforening</title>
-<link rel="icon" href="./oif.svg"><link rel="stylesheet" href="./style.css?v=17"><script defer src="./park.js?v=17"></script></head>
+<link rel="icon" href="./oif.svg"><link rel="stylesheet" href="./style.css?v=26"><script defer src="./park.js?v=26"></script></head>
 <body id="orkanger-park">
 <header><a class="brand" href="https://www.orkanger-if.no/"><img src="./oif.svg" alt="">Orkanger Idrettsforening</a><nav><a href="https://www.orkanger-if.no/">orkanger-if.no <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a></nav></header>
 <main>
 <canvas tabindex="0" aria-label="Idrettsparken i 3D. Dra for å flytte deg. Flytt med WASD."></canvas>
-<div id="pins"></div>
+<div id="streets" aria-hidden="true"></div><div id="pins"></div>
+<article id="info" role="dialog" aria-labelledby="placeTitle" hidden><button aria-label="Lukk" id="dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2 id="placeTitle"></h2><div id="facts"></div></article>
 <section><h1>Idrettsparken</h1></section>
-<aside><div id="ork-north">N<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 5 21l7-4Z"/><path fill="#fff" d="M12 2 19 21l-7-4Z"/></svg></div>
+<aside><button id="northBtn" title="Vend kartet mot nord" aria-label="Vend kartet mot nord"><span id="ork-north">N<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 5 21l7-4Z"/><path fill="#fff" d="M12 2 19 21l-7-4Z"/></svg></span></button>
 <div class="white"><button id="ork-in" title="Zoom inn" aria-label="Zoom inn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button><button id="ork-out" title="Zoom ut" aria-label="Zoom ut"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button></div>
-<div class="white"><button id="markers" title="Vis eller skjul stedsnavn" aria-label="Vis eller skjul stedsnavn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></button><button id="full" title="Fullskjerm" aria-label="Fullskjerm"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></aside>
+<div class="white"><button id="night" aria-label="Nattvisning" aria-pressed="false" title="Vis natt"><svg class="moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.9 14a9 9 0 0 1-11-11 9.15 9.15 0 1 0 11 11Z"/></svg><svg class="sun" aria-hidden="true" viewBox="0 0 24 24"><circle r="4.1" cx="12" cy="12"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.45 1.45m11.1 11.1L19 19M5 19l1.45-1.45m11.1-11.1L19 5"/></svg></button><button id="markers" title="Vis eller skjul stedsnavn" aria-label="Vis eller skjul stedsnavn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></button><button id="full" title="Fullskjerm" aria-label="Fullskjerm"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></aside>
 <div class="bar"><button id="ork-home" title="Vis hele parken" aria-label="Vis hele parken"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15M15 6v15"/></svg>Oversikt</button><button id="free" title="Flytt" aria-label="Flytt"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 3 3 11l8 2 2 8Z"/></svg>Flytt</button><button id="ork-reset" title="Tilbakestill utsnitt" aria-label="Tilbakestill utsnitt"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button></div>
 
 </main>

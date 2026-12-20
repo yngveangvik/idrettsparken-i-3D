@@ -14,9 +14,11 @@ Interaktiv 3D-modell. Åpne index.html i en moderne nettleser. Modellen og grafi
 
 ## Navigasjon
 
-- Vis stedsnavn med kartnålen. Trykk på et navn for å gå til stedet. Zoom inn for å få frem mindre bygninger og betongtribunen. Bruk **Oversikt** for å komme tilbake.
+Trykk på månen for nattvisning og sola for dagslys. Kartutsnittet beholdes. Belysningen er illustrativ.
+
+- Vis stedsnavn med kartnålen. Trykk på en bane eller et bygg for å åpne informasjonskortet. Lukk med krysset eller Escape. Zoom inn for å se flere navn. Bruk **Oversikt** for å komme tilbake.
 - **Flytt** lar deg dra kartet direkte. Dobbelttrykk på et sted for å komme nærmere. På tastatur bruker du WASD etter å ha klikket i modellen. Hold Shift for høyere fart.
-- Vri to fingre eller dra med høyre museknapp for å dreie. Dra med to fingre opp og ned for å endre vinkelen.
+- Trykk på nordpilen for å vende kartet mot nord. Vri to fingre eller dra med høyre museknapp for å dreie. Dra med to fingre opp og ned for å endre vinkelen.
 
 ## Innhold
 
