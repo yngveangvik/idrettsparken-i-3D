@@ -328,7 +328,18 @@ function oval(c,z,r){rect(c,0,0,r*2,straight*2,z);for(let s of [-1,1]){let a=[];
 oval(0x968d79,.063,rad+1.24);oval(clay,.082,rad);
 for(let i=0;i<=6;i++){let r=rad-.28-i*1.19;for(let s of [-1,1]){line(0xf1d1b9,s*r,-straight,s*r,straight,.145,.095);arc(0xf1d1b9,0,s*straight,r,.145,.095,s*P/2-P/2,s*P/2+P/2,56)}}
 for(let s of [-1,1]){let r=rad+1;wall(timber,s*r,-straight,s*r,straight,.08,1.03);wall(0xb88261,s*r,-straight,s*r,straight,1.11,.085);
-for(let i=0;i<56;i++){let a=P*i/56,b=P*(i+1)/56;if((s===1&&i>=4&&i<=17)||(s===-1&&i>=56-11))continue;wall(timber,r*cos(a),s*(straight+r*sin(a)),r*cos(b),s*(straight+r*sin(b)),.08,1.03)}
+for(let i=0;i<56;i++){let a=P*i/56,b=P*(i+1)/56;if((s===1&&i>=4&&i<=17)||(s===-1&&i>=56-11))continue;
+if(s===-1&&i>=17&&i<45){
+ const at=(t,d=r)=>[d*cos(t),-straight-d*sin(t)],gate=i>=20&&i<24;
+ let u=at(a),v=at(b);
+ if(gate){u=at(a,r-.48);v=at(b,r-.48);
+ if(i===20||i===23){let t=i===20?a:b;wall(timber,...at(t),...at(t,r-.48),.08,1.1)}}
+ wall(0x483327,...u,...v,.08,1.01);
+ for(let j=0;j<18;j++)wall([0x694937,0x795642,0x674637,0x73503b][j%4],...at(a+(b-a)*j/18,gate?r-.46:r+.02),...at(a+(b-a)*(j+.87)/18,gate?r-.46:r+.02),.09,1);
+ wall(0xb8bab2,...u,...v,1.09,.053);line(0xb8bab2,...u,...v,.112,1.145);
+ if(gate){pole(0x423127,...u,.078,.067,1.09);wall(0x823c2f,...u,...v,.065,.082)}
+ continue}
+wall(timber,r*cos(a),s*(straight+r*sin(a)),r*cos(b),s*(straight+r*sin(b)),.08,1.03)}
 
 for(let y of [-49,s<0?4:0,49])lamp(s*45.15,y,19,-s);
 if(s===1)for(let k of [-14,14])dugout(s,44.96,k);
@@ -371,7 +382,12 @@ for(let j=0;j<3;j++)box(0x95958b,-.72,2.82+j*.31,1.31,.32,0,.51-j*.16);
 set("Gressvoller");
 function bank(p,q,h=3.65){for(let i=1;i<p.length;i++){face(0x94ae79,[...p[i-1],.01],[...p[i],.01],[...q[i],h],[...q[i-1],h])}}
 let foot=[[-44,-78],[-32,-83],[-17,-88],[-.2,-90],[6.33,-90],[15.67,-90],[22.2,-90],[31,-83],[43,-66],[46,-44],[46,39],[39,70]],top=[[-39,-100],[-32,-95],[-17,-100],[-.2,-99.8],[6.33,-102.15],[15.67,-102.15],[22.2,-99.8],[40,-96],[54,-73],[57,-45],[57,41],[51,67]];
-for(let i=1;i<top.length-1;i++)if(i<4||i>6)bank(foot.slice(i-1,i+1),top.slice(i-1,i+1));
+const verandaPoint=(x,y)=>jo(x+6,y+3.4);
+for(let [i,x] of [-11,-4.6,4.6,11].entries()){
+ top[i+3]=verandaPoint(x,10);
+ foot[i+3]=verandaPoint(x,18)}
+foot[2]=[-17,-92];foot[7]=[31,-86];
+for(let i=1;i<top.length-1;i++)if(i!==5)bank(foot.slice(i-1,i+1),top.slice(i-1,i+1));
 const upper=[[-47,-147],[-45,-158],joStart,...geo.slice(0,-1),...top.slice(0,-1).reverse()];
 fill6(upper,(a,b,c)=>flat(0xa2b885,3.65,a,b,c));
 for(let i=1;i<geo.length+2;i++)wall(0x94ae79,...upper[i-1],...upper[i],0,3.65);
@@ -477,7 +493,7 @@ for(let j=0;j<10;j++)tree(23.9-j*.65,94+j*2.24,5+rnd()*6,3.65,j%3!==0);
 for(let [x,y,w,d] of [[56,93.7,1,17],[80.3,92.4,1,16],[45,76.5,10,1],[39,120.7,12,1],[58,124.1,11,1]])box(0x517644,x,y,w,d,3.65,1.18);
 seed=prev}
 set("Gressvoller");
-rect(0x66716b,4,-91.5,9.32,7,.135);
+
 face(0x94ae79,[-44,-78,.01],[-39,-100,3.65],[-45,-96,.01]);
 face(0x94ae79,[-45,-96,.01],[-39,-100,3.65],[-47,-147,3.65],[-54,-127,.01]);
 face(0x94ae79,[-54,-127,.01],[-47,-147,3.65],[-61,-149,.01]);
@@ -1339,22 +1355,52 @@ for(let x of [-12.7,.99,3.64]){
 }}
 
 
-loc();box(C,0,7.83,32.1,4.12,-.22,.282);
-for(let j=-10;j<=10;j++)if(j<=-5||j>=5)pole(J,j,9.78,.055,.032,1.09);
-for(let z of [.21,.64,1.11])for(let k of [-1,1])wall(J,5*k,9.78,10*k,9.78,z,.045);
-for(let x of [-12,-5,7,12]){box(timber,x,7.61,2.04,.65,.82,.086);for(let s of [-1,1]){box(timber,x,7.61+s*.65,2,.27,.47,.084);box(J,x+s*.71,7.61,.078,.9,.062,.77)}}
+// Veranda og garderobeinngang mot friidrettsbanen
+loc(0,0,0,-3.65);
+{
+ const grey=0x989795, metal=0x838989,cap=0xc4c6bf,oak=0x88715b;
+ box(grey,0,9.8,9.24,.56,.01,3.55);
+ for(let k of [-1,1]){
+  let x=k*4.6;
+  face(grey,[x,10,.01],[x,10,3.65],[x,18,.01]);
+  emblem(k*3.29,10.09,1.97,.63)}
+ box(0x494847,-1.17,10.115,1.97,.095,.106,2.73);
+ pane(-1.17,10.19,.20,1.56,2.41,2,1,J,0x506671);
+ box(J,-1.17,10.29,1.62,.05,1.21,.063);
+ box(cap,-1.03,10.34,.038,.05,.95,.53);
+ box(J,-1.17,10.23,2.08,.37,2.82,.09);
+ box(0xffedc5,-1.17,10.37,.73,.064,2.765,.069);
+ box(0x695848,0,8.08,22,4.54,3.46,.207);
+ for(let i=0;i<30;i++)box([0xb59a7e,0xbfa488,0xb79a7f,0xb1977f,0xbda184][i%5],0,5.925+i*.15,22,.143,3.665,.063);
+ box(oak,0,10.365,22,.085,3.47,.258);
+ for(let i=-8;i<=8;i++)pole(metal,i*1.36,10.25,3.72,.034,1.056);
+ for(let z of [3.89,4.13,4.37,4.61,4.75])box(z>4.7?cap:metal,0,10.25,21.84,z>4.7?.085:.027,z,z>4.7?.059:.023);
+ for(let k of [-1,1]){
+  for(let i=0;i<3;i++)box(oak,k*(11.16+i*.32),8.08,.32,4.53,3.60,.103-i*.024,0xbaa188);
+  for(let i=0;i<5;i++)pole(metal,k*10.88,10.25-i*.42,3.72,.034,1.06);
+  for(let z of [3.89,4.13,4.37,4.61,4.75])box(metal,k*10.88,9.41,.048,1.68,z,.038);
+  let x=k*7.35;
+  box(timber,x,7.84,2.04,.65,4.48,.086);
+  for(let j of [-1,1]){box(timber,x,7.84+j*.65,2,.27,4.14,.084);box(J,x+j*.71,7.84,.078,.9,3.725,.77)}
+ }
+ rect(0x666a69,0,14.02,9.2,8.06,.116);
+ for(let k of [-1,1])box(cap,k*4.52,14.05,.15,7.93,.10,.13);
+}
 tx=0;ty=0;loc();for(let j=0;j<5;j++)flag(-31+j*3.12,7.8,.02,8.37,[0,1,2,1,0][j]);
 frame();
-box(C,11,-107.15,10.03,10.14,3.23,.48);
-for(let s of [-1,1]){box(C,11+s*4.77,-105.1,.47,6,.04,3.21);
-let a=11+s*4.67,b=11+s*11.2;
-face(C,[a,-102.15,0],[a,-102.15,3.65],[b,-102.15,3.65],[b,-102.15,0]);
-face(0x85aa5b,[a,-99.78,.13],[b,-99.78,3.65],[b,-90,.01],[a,-90,.01]);
-for(let i=0;i<21;i++){let z=(i+1)*.17,x=11+s*(4.96+i*.309);
-box(C,x,-100.97,.313,2.35,.08,z,0xe3e1d7);pole(rail,x,-99.82,z,.027,1.1);box(steel,x,-99.82,.325,.05,z+1.06,.047)}
+{
+ const arc=(i,r)=>[r*cos(P*i/56),-straight-r*sin(P*i/56)],pave=0x666a69;
+ for(let i=20;i<45;i++){
+  flat(pave,.119,arc(i,43.72),arc(i+1,43.72),arc(i+1,46.62),arc(i,46.62));
+  if(i<20||i>=24)line(0xc3c2b7,...arc(i,46.62),...arc(i+1,46.62),.105,.129);
+  if(i>=20&&i<24){
+   flat(pave,.12,arc(i,43.22),arc(i+1,43.22),arc(i+1,43.8),arc(i,43.8));
+   flat(pave,.117,verandaPoint(4.6-(i-20)*2.3,17.98),verandaPoint(4.6-(i-19)*2.3,17.98),arc(i+1,46.5),arc(i,46.5))}
+ }
+ flat(pave,.119,arc(45,43.72),[-47,-72.2],[-47,-75.2],arc(45,46.62));
+ flat(pave,.119,arc(20,43.72),arc(20,46.62),arc(19,44.9),arc(19,43.72));
+ for(let i of [25,30,35,40]){let p=arc(i,46.32);pole(0x555b5c,...p,.12,.084,.78);pole(0xeee5cd,...p,.90,.079,.125)}
 }
-box(J,11,-106.88,9.26,.39,.04,3.24);pane(11,-106.63,.16,5.3,2.91,5,2,ink,0x475a63);
-flat(0xa9a698,.149,[6.31,-106.8],[15.69,-106.8],[15.69,-94],[6.31,-94]);
 
 loc(-10,3.4);for(let j=0;j<34;j++){let x=-j*.31,z=3.85-j*.11;box(0x69635a,x,0,.322,3.1,0,z);pole(rail,x,1.51,z,.032,1.03);box(steel,x,1.51,.34,.077,z+1,.082)}
 }
