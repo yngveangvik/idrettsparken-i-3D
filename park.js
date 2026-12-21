@@ -6,8 +6,29 @@ function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
 function pick(a){return a[Math.floor(rnd()*a.length)]}
 const snow=0xf9f8ec,rail=0x586665,steel=0xb6c1c5,asph=0x969ca0,pave=0xc8c5b9,glass=0x426573,ink=0x343e48,timber=0x88654d,grass=0xa6bb86,red=0x944037,clay=0xbc5948,coal=0x293743,reed=0x5f8347;
 let night=false;
+// Innblanding av lys og mørk bark uten å endre øvrig vegetasjon
+let barkSeed=48291;
+function mulch33(a,b,c){
+ face(0x85563a,a,b,c);
+ const rand=()=> (barkSeed=barkSeed*16807%2147483647)/2147483647;
+ const mix=(u,v)=>a.map((x,j)=>x+(b[j]-x)*u+(c[j]-x)*v+(j===2?.009:0));
+ const n=Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))*7;
+ for(let i=0;i<n;i++){
+  const u=rand()*.97,v=rand()*(.97-u),r=.006+rand()*.014;
+  face([0x71432e,0x986848,0x634330,0xad7950][i%4],mix(u,v),mix(u+r,v),mix(u,v+r))
+ }
+}
+let assembly30=null;
+const fixed30=new WeakMap();
+function register30(item){
+ if(assembly30)fixed30.set(item,assembly30);return item
+}
+function localBase30(){
+ const p=v(0,0,0);
+ assembly30=p
+}
 const fixtures=[],litGlass=new WeakSet();
-function street(x,y,h){fixtures.push([...v(x,y,h),0,0,0])}
+function street(x,y,h){fixtures.push(register30([...v(x,y,h),0,0,0]))}
 function glazing(c,...p){
  const start=tri.length;face(c,...p);
  for(let j=start;j<tri.length;j++)litGlass.add(tri[j])
@@ -17,7 +38,7 @@ let X=0,Y=0,A=0,B=1,Z=0,group="",tri=[],names=[];
 function frame(x=0,y=0,a=0,z=0){X=x;Y=y;A=sin(a);B=cos(a);Z=z}
 function set(g,x,y,a,z){group=g;if(!names.includes(g))names.push(g);frame(x,y,a,z)}
 function v(x,y,z){return [X+B*x-A*y,Z+z,Y+A*x+B*y]}
-function face(c,...p){let a=p.map(q=>v(...q));for(let i=2;i<a.length;i++)tri.push([c,group,a[0],a[i-1],a[i]])}
+function face(c,...p){let a=p.map(q=>v(...q));for(let i=2;i<a.length;i++)tri.push(register30([c,group,a[0],a[i-1],a[i]]))}
 function flat(c,z,...p){face(c,...p.map(q=>[q[0],q[1],z]))}
 function rect(c,x,y,w,d,z){let a=w/2,b=d/2;flat(c,z,[x-a,y-b],[x-a,y+b],[x+a,y+b],[x+a,y-b])}
 function box(c,x,y,w,d,z,h,roof=c){
@@ -61,8 +82,8 @@ const crowns=[[[.28,.22],[.44,.9],[.71,1],[.91,.64],[.99,.12]],[[.24,.34],[.41,.
 for(let [s,k] of crowns[form]){let pp=[];for(let i=0;i<7;i++){let a=-T*i/7+s*.8,b=k*r*(.85+rnd()*.28);pp.push([x+b*cos(a)+.12*r*s*sin(x),y+b*sin(a)+.1*r*s*cos(y),z+h*(s+rnd()*.063)])}
 if(rings.length)for(let i=0;i<7;i++){let j=(i+1)%7;face(c,rings[i],rings[j],pp[j],pp[i])}rings=pp}face(c,...rings)}
 function lamp(x,y,h=17,s=1){
- fixtures.push([...v(x+s*.24,y,h+.3),h,B*s,A*s]);
-pole(steel,x,y,0,.202,h,.105);box(rail,x,y,.32,2.7,h-.2,.18);for(let i=-1;i<2;i++){box(ink,x,y+i*.85,.4,.74,h,.57);box(snow,x+s*.21,y+i*.85,.038,.67,h+.03,.49)}box(pave,x,y,.55,.55,0,.6)}
+ fixtures.push(register30([...v(x+s*.24,y,h+.3),h,B*s,A*s]));
+pole(steel,x,y,0,.202,h,.105);box(rail,x,y,.32,2.7,h-.2,.18);for(let i=-1;i<2;i++){box(ink,x,y+i*.85,.4,.74,h,.57);box(snow,x+s*.21,y+i*.85,.038,.67,h+.03,.49)}box(pave,x,y,.55,.55,-.7,1.3)}
 function goal(x,y,s,w=7.32,h=2.44){let u=y+s*2;for(let e of [-1,1]){box(snow,x+e*w/2,y,.14,.14,.18,h);box(steel,x+e*w/2,u,.08,.08,.18,h-.32);box(steel,x+e*w/2,y+s, .09,2,.18,.09);face(steel,[x+e*w/2,y,h+.18],[x+e*w/2,u,h-.14],[x+e*w/2,u,h-.26],[x+e*w/2,y,h+.06])}
 box(snow,x,y,w+.13,.14,h+.1,.14);box(steel,x,u,w,.08,.18,.09);
 for(let i=0;i<=18;i++)wall(0xc8d5c9,x-w/2+i*w/18,u,x-w/2+i*w/18+.026,u,.19,h-.33);
@@ -70,7 +91,7 @@ for(let i=1;i<=7;i++)wall(0xc8d5c9,x-w/2,u,x+w/2,u,.18+i*(h-.32)/7,.024)}
 function pitch(w,d,art,mini=false,infield=false){
 let bw=w+ (mini?6:art?9:3),bd=d+(mini?7:art?10:4),l=d/2,b=w/2,wh=infield?.24:.425;
 let g1=art?0x367b60:0x7fa65e,g2=art?0x3c8165:0x85ac64;
-if(art)rect(0x677475,0,0,bw+1.45,bd+1.45,.12);
+if(art)box(0x677475,0,0,bw+1.45,bd+1.45,-.65,.77);
 if(infield){
  // Følg innerste løpebane frem til den rette gresskanten bak målene.
  const radius=rad-.28-6*1.19-.46;
@@ -117,7 +138,14 @@ const curb5=bend5.map(([u,v],i)=>{
  return [0,1.4,23.3,24.7,30.6].map(k=>nw(u-k*dy/l,v+k*dx/l))});
 const jo=(x,y)=>[cos(.36)*x+sin(.36)*y,-117-sin(.36)*x+cos(.36)*y];
 const geo=[jo(91,-50),jo(86.0,19.5),[92.7,-115],[95.35,-108.8],[96.1,-105.4],[96.25,-101.7],[94.35,23],[94.05,30],[91.7,67],[87,142]];
-const south=[[87,142],[17,131.2],[-38,121.5],[-120,107.6],[-149,101.5],[-183,90],[-335,11],[-377,-10],[-391,-15.5],[-402,-18.5],[-443,-19.5],[-484,-28.5]];
+const knots31=[[87,142],[17,131.2],[-38,121.5],[-120,107.6],[-149,101.5],[-183,90],[-335,11],[-377,-10],[-391,-15.5],[-402,-18.5],[-443,-19.5],[-484,-28.5]];
+const south=[knots31[0],knots31[1],knots31[2]];
+for(let i=3;i<knots31.length-1;i++){
+ const p=knots31[i],toward=q=>{let t=Math.min(.43,17/H(q[0]-p[0],q[1]-p[1]));return p.map((v,j)=>v+t*(q[j]-v))};
+ const a=toward(knots31[i-1]),b=toward(knots31[i+1]);
+ for(let k=0;k<=10;k++){let t=k/10;south.push(p.map((v,j)=>a[j]*(1-t)**2+2*v*t*(1-t)+b[j]*t*t))}
+}
+south.push(knots31.at(-1));
 const shore11=(u,v)=>[-318+(.8*(u-390)+.6*(v-410))/3.36631579,-157+(-.6*(u-390)+.8*(v-410))/3.36631579];
 curb5.splice(-2);
 const shoreCut=[curb5.at(-1)[4],shore11(660,224),shore11(697,338)];
@@ -171,10 +199,10 @@ function streetRow(rows){
    const p=a[2].map((v,k)=>v+(b[2][k]-v)*next/len);
    const q=a[3].map((v,k)=>v+(b[3][k]-v)*next/len);
    let dx=q[0]-p[0],dy=q[1]-p[1],m=H(dx,dy)||1;
-   const [x,y,h]=p;
+   const [x,y,h]=p;assembly30=v(x,y,h);
    pole(rail,x+.33*dx/m,y+.33*dy/m,h,.079,6.22,.044,6);
    box(rail,x,y,.24+.7*Math.abs(dx/m),.24+.7*Math.abs(dy/m),h+6.17,.115);
-   street(x,y,h+6.14)
+   street(x,y,h+6.14);assembly30=null
   }
   next-=len
  }
@@ -182,10 +210,11 @@ function streetRow(rows){
 function roadStrip(ps,w,level,dashes){
  const rows=ps.map(([x,y],i)=>{
  if((ps===south&&i===ps.length-1)||(ps===west&&i===0))
-  return [0,1.65,9.6,12.3].map(k=>[x+k*.36,y-k,.126]);
+  return [0,1.65,9.6,12.3].map(k=>[x+k*.36,y-k,k<=1.65?.148:.126]);
  if((ps===south&&i===0)||(ps===geo&&i===ps.length-1))
   return [[87,142],[85.8,140.08],[79.9,130.6],[77.96,127.2]].map(([x,y])=>[x,y,3.752]);
  if(ps===geo&&i===0)return [[x,y],[x-1.28,y+.43],[x-7.44,y+2.49],[x-9.02,y+3.02]].map(([x,y])=>[x,y,3.752]);
+ if(ps===south&&(i===1||i===2))return [0,.13,.76,1].map(k=>[x+2.2*k,y-12.8*k,level(y)]);
  let a=ps[Math.max(i-1,0)],b=ps[Math.min(i+1,ps.length-1)],u=b[0]-a[0],v=b[1]-a[1],l=H(u,v);
  
  
@@ -195,24 +224,46 @@ function roadStrip(ps,w,level,dashes){
  }
  return [0,.13,.76,1].map(k=>[x-v*w*k/l,y+u*w*k/l,level(y)])});
  if(ps===south||ps===west)streetRow(rows);
+ if(ps===south){
+ const between=(a,b,t)=>a.map((v,j)=>v+t*(b[j]-v));
+ const centre=rows.map(row=>between(row[1],row[2],.5));
+ const chain=[0];
+ for(let i=1;i<rows.length;i++)chain.push(chain[i-1]+H(centre[i][0]-centre[i-1][0],centre[i][1]-centre[i-1][1]));
+ const at=(s,k,h)=>{
+ let i=1;while(i<chain.length-1&&chain[i]<s)i++;
+ const t=(s-chain[i-1])/(chain[i]-chain[i-1]);
+ const edge=j=>between(rows[i-1][j],rows[i][j],t);
+ const p=between(edge(1),edge(2),k);p[2]+=h;return p
+ };
+ const crossing=[-385.7,-216.4].map(x=>{
+ const i=centre.findIndex(p=>p[0]<=x);
+ return chain[i-1]+(chain[i]-chain[i-1])*(x-centre[i-1][0])/(centre[i][0]-centre[i-1][0])
+ });
+ for(let s=11;s<chain.at(-1)-3;s+=7){
+ if(crossing.some(c=>Math.abs(c-s-1.45)<4.2))continue;
+ for(let k=0;k<3;k++){
+ let a=s+k*.97,b=a+.97;
+ face(0xf5c238,at(a,.49,.019),at(b,.49,.019),at(b,.51,.019),at(a,.51,.019))
+ }}
+ for(const s of crossing)for(let j=0;j<7;j++){
+ const a=(j+.23)/7,b=(j+.77)/7;
+ face(snow,at(s-1.86,a,.034),at(s+1.86,a,.034),at(s+1.86,b,.034),at(s-1.86,b,.034))
+ }
+ }
  if(ps===geo){
   for(const y of [-177,-151,-121,-88,-62,-31,1,30,63,96,122]){
    const i=rows.findIndex(row=>row[2][1]>=y);
    const [a,b]=[rows[i-1][2],rows[i][2]];
    const x=a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]);
-   pole(rail,x-.38,y,3.752,.079,6.22,.044,6);
-   box(rail,x,y,.98,.24,9.922,.115);street(x,y,9.892)
+   assembly30=v(x,y,3.752);pole(rail,x-.38,y,3.752,.079,6.22,.044,6);
+   box(rail,x,y,.98,.24,9.922,.115);street(x,y,9.892);assembly30=null
   }
  }
  for(let i=1;i<rows.length;i++){
  let a=rows[i-1],b=rows[i];
  for(let j=0;j<3;j++)face(j===1?asph:pave,a[j],b[j],b[j+1],a[j+1]);
- if(!dashes)continue;
- const p=(t,k)=>a[0].map((v,j)=>(1-t)*(v+(a[3][j]-v)*k)+t*(b[0][j]+(b[3][j]-b[0][j])*k)+(j===2?.019:0));
- let n=Math.round(H(a[0][0]-b[0][0],a[0][1]-b[0][1])/7);
- for(let j=0;j<n;j++)if([-387.8,-218].every(x=>Math.abs(p((j+.21)/n,.44)[0]-x)>4.4))if(i!==1||j>0)face(0xf5c238,p(j/n,.439),p(j/n,.451),p((j+.42)/n,.451),p((j+.42)/n,.439))
  }}
-roadStrip(south,13,y=>y>=131?3.725:.075,true);
+roadStrip(south,13,y=>y>=131?3.725:y<-17?.143:.075,true);
 for(let i=0;i<12;i++){
  const f=j=>[76.12+4*cos(j*P/24),126.74+4*sin(j*P/24)-.65*(1-cos(j*P/24))];
  flat(asph,3.763,[80.36,130.97],f(i),f(i+1))}
@@ -255,9 +306,13 @@ set("Parkveien");
  [679,424,5.4,8,13,2.6],[604,292,6,8,27,2.5],[697,345,5,7,27,2.5]
  ]){
  frame(...pn(x,y),angle*P/180-.6435011,3.65);
- ridge(0xbcbdbb,0x989b9d,0,0,w,d,0,h,h<4?1.5:2.8)}
+ localBase30();
+ box(0x999b98,0,0,w,d,-1.25,1.29);
+ ridge(0xbcbdbb,0x989b9d,0,0,w,d,0,h,h<4?1.5:2.8);assembly30=null}
  frame()
 }
+
+assembly30="parking";
 set("Parkering ved Geilan");
 {
 const ang=-.36,base=3.65;
@@ -268,7 +323,7 @@ function kerb9(p,q,w,h,c){
  frame(...jo((a+x)/2,(b+y)/2),ang+atan2(y-b,x-a),base);
  box(c,0,0,H(x-a,y-b),w,.052,h);
  frame(...jo(0,0),ang,base)}
-for(let [a,b,u,v] of [[-34,-8.7,69.9,68],[-5.45,19.5,65.8,64]]){
+for(let [a,b,u,v] of [[-34,-8.7,69.9,68.0531],[-5.45,19.5,66.0,64.17865]]){
  const end=y=>82-.073*(y+50);
  flat(asphalt,.071,[u,a],[end(a)+2.9,a],[end(b)+2.9,b],[v,b]);
  kerb9([u,a],[v,b],.18,.135,kerb);
@@ -284,9 +339,13 @@ for(let [a,b,u,v] of [[-34,-8.7,69.9,68],[-5.45,19.5,65.8,64]]){
  rect(i%2?0xa9aaa8:0x626868,l+(r-l)*t+.28*sin(i*7),m+.24+(n-m-.48)*t,.086,.094,.204)}
  }
 }
+
+assembly30=null;
 // Direkte gangforbindelse fra parkeringsplassen til tunet.
-const trail=[[18,-6.35],[20,-6.35],[22,-6.18],[24,-5.8],[26,-5.4],[29,-5.22],[36,-5.22],[56,-5.95],[66,-7.08],[81,-7.08]];
+const trail=[[18,-6.35],[22,-6.35],[25,-6.27],[30,-6.15],[36,-6.1],[46,-6.5],[57,-7.08],[66,-7.08],[81,-7.08]];
 path(0x858987,trail,2.95,.092);
+
+assembly30="parking";
 for(let y of [-22,6]){
  let x=y<0?67:63;
  pole(steel,x,y,0,.047,2.46);
@@ -296,32 +355,27 @@ for(let y of [-22,6]){
  frame(...jo(0,0),ang,base)}
 {const x=66,y=-37;
  pole(steel,x,y,0,.073,6,.043);box(rail,x+.31,y,.85,.22,5.95,.13);street(x+.53,y,5.94);}
-for(let [x,y,c] of [[71.6,-31,0xf6f3ef],[69.65,-11.45,0xdddedd],[75.2,-11.6,0x475363],[68,16.4,0x37465a]]){
+for(let [x,y,c] of [[72.32,-30.75,0xf6f3ef],[70.63,-12.03,0xdddedd],[74.43,-12.03,0x475363],[66.9,16.22,0x37465a]]){
  frame(...jo(x,y),ang+.073,base);
  box(c,0,0,1.88,4.26,.3,.77);box(glass,0,0,1.73,2.68,1.07,.47);box(c,0,0,1.74,2.52,1.54,.075);
  for(let k of [-1,1])for(let j of [-1,1])box(coal,k*.92,j*1.44,.155,.62,.07,.5)}
 }
 
+assembly30=null;
+
 set("Tverradkomsten");
 
-path(pave,[[-387,-21],[-370,-50],[-355,-75]],6,.056);
+path(pave,[[-383.6,-24.7],[-370,-50],[-355,-75]],6,.056);
 path(pave,[[-267,-74],[-229,-65],[-106,-65],[-76,-73],[-58,-77]],6,.066);
-path(pave,[[-219,-65],[-218,52],[-216,63]],3.5,.068);
+path(pave,[[-219,-65],[-218,52],[-214.6,58.6]],3.5,.068);
 
-path(pave,[[-136.5,-62],[-136.5,55],[-144,96]],3,.058);
-path(pave,[[-48,-37],[-50,44],[-45,61],[-40,72],[-34,82],[-29,95],[-28,110]],3,.056);
+path(pave,[[-136.5,-62],[-136.5,55],[-144,89.5]],3,.058);
+path(pave,[[-48,-37],[-50,44],[-45,61],[-40,72],[-34,82],[-29,95],[-28,111]],3,.056);
 flat(0xb3b1a2,.045,[-214,51],[-139,51],[-145,91],[-180,80],[-214,62]);
 flat(0xbcb9ae,.118,[-111,-84],[-63,-84],[-58,-82],[-60.4,-71],[-92,-68],[-110,-63]);
 flat(0xbcb9ae,.129,[-62.2,-83.5],[-53,-85],[-47,-81],[-43,-74],[-47,-74.9],[-52,-74.9],[-60.32,-77.48],[-62.2,-77.48]);
 
-for(let [i,x,skew] of [[7,-387.8,.13],[5,-218,.52]]){
- let [a,b]=south[i],[u,v]=south[i+1],angle=Math.atan2(b-v,a-u),y=b+(x-a)*(v-b)/(u-a);
- frame(x,y,angle);
- for(let j=0;j<7;j++){let t=-2.28-j*1.17,k=skew*t;
- flat(snow,.128,[k-1.86,t+.3],[k+1.86,t+.3],[k+1.86,t-.3],[k-1.86,t-.3])}
- 
- frame()}
-
+assembly30="oval";
 set("Orkla Shipping Arena");
 const straight=46.8,rad=42.8;
 function oval(c,z,r){rect(c,0,0,r*2,straight*2,z);for(let s of [-1,1]){let a=[];for(let i=0;i<=56;i++)a.push([r*cos(i*P/56),s*(straight+r*sin(i*P/56))]);flat(c,z,...a)}}
@@ -330,10 +384,10 @@ for(let i=0;i<=6;i++){let r=rad-.28-i*1.19;for(let s of [-1,1]){line(0xf1d1b9,s*
 for(let s of [-1,1]){let r=rad+1;wall(timber,s*r,-straight,s*r,straight,.08,1.03);wall(0xb88261,s*r,-straight,s*r,straight,1.11,.085);
 for(let i=0;i<56;i++){let a=P*i/56,b=P*(i+1)/56;if((s===1&&i>=4&&i<=17)||(s===-1&&i>=56-11))continue;
 if(s===-1&&i>=17&&i<45){
- const at=(t,d=r)=>[d*cos(t),-straight-d*sin(t)],gate=i>=20&&i<24;
+ const at=(t,d=r)=>[d*cos(t),-straight-d*sin(t)],gate=i>=18&&i<22;
  let u=at(a),v=at(b);
  if(gate){u=at(a,r-.48);v=at(b,r-.48);
- if(i===20||i===23){let t=i===20?a:b;wall(timber,...at(t),...at(t,r-.48),.08,1.1)}}
+ if(i===18||i===21){let t=i===18?a:b;wall(timber,...at(t),...at(t,r-.48),.08,1.1)}}
  wall(0x483327,...u,...v,.08,1.01);
  for(let j=0;j<18;j++)wall([0x694937,0x795642,0x674637,0x73503b][j%4],...at(a+(b-a)*j/18,gate?r-.46:r+.02),...at(a+(b-a)*(j+.87)/18,gate?r-.46:r+.02),.09,1);
  wall(0xb8bab2,...u,...v,1.09,.053);line(0xb8bab2,...u,...v,.112,1.145);
@@ -379,6 +433,8 @@ for(let k of [-1,1]){
 box(snow,-.72,2.56,1.21,.09,.5,2.35);
 box(0x542f27,-.72,2.62,1.06,.07,.5,2.25);
 for(let j=0;j<3;j++)box(0x95958b,-.72,2.82+j*.31,1.31,.32,0,.51-j*.16);
+
+assembly30=null;
 set("Gressvoller");
 function bank(p,q,h=3.65){for(let i=1;i<p.length;i++){face(0x94ae79,[...p[i-1],.01],[...p[i],.01],[...q[i],h],[...q[i-1],h])}}
 let foot=[[-44,-78],[-32,-83],[-17,-88],[-.2,-90],[6.33,-90],[15.67,-90],[22.2,-90],[31,-83],[43,-66],[46,-44],[46,39],[39,70]],top=[[-39,-100],[-32,-95],[-17,-100],[-.2,-99.8],[6.33,-102.15],[15.67,-102.15],[22.2,-99.8],[40,-96],[54,-73],[57,-45],[57,41],[51,67]];
@@ -386,8 +442,8 @@ const verandaPoint=(x,y)=>jo(x+6,y+3.4);
 for(let [i,x] of [-11,-4.6,4.6,11].entries()){
  top[i+3]=verandaPoint(x,10);
  foot[i+3]=verandaPoint(x,18)}
-foot[2]=[-17,-92];foot[7]=[31,-86];
-for(let i=1;i<top.length-1;i++)if(i!==5)bank(foot.slice(i-1,i+1),top.slice(i-1,i+1));
+foot[3]=[46.62*cos(P*25/56),-straight-46.62*sin(P*25/56)];foot[2]=[-17,-92];foot[7]=[31,-86];
+for(let i=1;i<top.length-1;i++)if(i<3||i>6)bank(foot.slice(i-1,i+1),top.slice(i-1,i+1));
 const upper=[[-47,-147],[-45,-158],joStart,...geo.slice(0,-1),...top.slice(0,-1).reverse()];
 fill6(upper,(a,b,c)=>flat(0xa2b885,3.65,a,b,c));
 for(let i=1;i<geo.length+2;i++)wall(0x94ae79,...upper[i-1],...upper[i],0,3.65);
@@ -398,7 +454,7 @@ const foot10=[[46,39],[44.4,49]];
 for(let i=0;i<=36;i++){
  const a=.19+i*.024;
  rim10.push(arc10(a,49.6));foot10.push(arc10(a,44.08))}
-rim10.push([17,114],[17,131.2]);
+rim10.push([17,114],[19.2,118.4],[17,131.2]);
 foot10.push([9,109],[9,115]);
 fill6([geo.at(-2),geo.at(-1),...rim10.slice().reverse()],(a,b,c)=>flat(0xa2b885,3.65,a,b,c));
 wall(0x94ae79,...geo.at(-2),...geo.at(-1),0,3.65);
@@ -406,11 +462,11 @@ wall(0x94ae79,...geo.at(-1),17,131.2,0,3.65);
 face(0x94ae79,[17,131.2,0],[17,131.2,3.65],[-38,121.5,0]);
 face(0xa4b781,[17,131.2,3.65],[-38,121.5,0],[-35.8,108.7,0],[19.2,118.4,3.65]);
 face(0xa4b781,[19.2,118.4,3.65],[-35.8,108.7,0],[9,109,0],[17,114,3.65]);
-face(0xa4b781,[19.2,118.4,3.65],[17,114,3.65],[17,131.2,3.65]);
+
 set("Støttemur i sørøstre sving");
 {
  const stone10=[0x716e65,0x817e74,0x77756f,0x87847b,0x716f69];
- for(let j=1;j<rim10.length-1;j++){
+ for(let j=1;j<rim10.length-2;j++){
  let p=foot10[j-1],q=foot10[j],u=rim10[j-1],v=rim10[j];
  let h=j>=3&&j<=38?1.62:.02;
  face(0x94ae64,[...p,h],[...q,h],[...v,3.65],[...u,3.65]);
@@ -420,6 +476,8 @@ set("Støttemur i sørøstre sving");
  let [a,b]=j===3?[p,u]:[q,v];face(0x869d56,[...a,.01],[...a,h],[...b,3.65])}
  }}
  for(let row=0;row<5;row++){
+
+assembly30="oval";
  for(let k=0;k<36+(row%2);k++){
  let a=.19+.024*Math.max(0,k-(row%2)*.5),b=.19+.024*Math.min(36,k+1-(row%2)*.5);
  let m=(a+b)/2,r=43.91+.026*row;
@@ -428,13 +486,15 @@ set("Støttemur i sørøstre sving");
  if(row===0)box(0x8b8982,0,-.045,(b-a)*r-.006,.56,1.61,.104)
  }}
  frame()
+
+assembly30=null;
 }
 set("Boliger ved Geilan");
 {
  // Grå hus og frittstående garasjer langs innsiden av kartgrensen.
  const dwell=(x,y,w,d,h,a=0,rise=h*.42)=>{
   frame(x,y,a,3.65);
-  ridge(0xbcbdbb,0x989b9d,0,0,w,d,0,h,rise)
+  assembly30="homes";box(0x959695,0,0,w,d,-.86,.87);ridge(0xbcbdbb,0x989b9d,0,0,w,d,0,h,rise);assembly30=null
  };
  const garage=(x,y,w,d,a=0)=>dwell(x,y,w,d,2.52,a,1.04);
  // 3
@@ -458,7 +518,7 @@ set("Boliger ved Geilan");
  garage(66.37,44.22,6.65,5.7,.062);
  // 13 og 15
  dwell(45.6,89.1,9.66,14.84,4.42,.105);
- garage(37.34,81.45,6.04,9.12,.105);
+ garage(37.25,87.4,6.04,9.12,.105);
  garage(53.53,81.4,4.83,5.54,.105);
  dwell(71.28,88.38,8.88,13.15,4.15,.12);
  dwell(66.02,85.9,4.76,7.91,3.23,.12,1.24);
@@ -479,7 +539,7 @@ set("Boliger ved Geilan");
  [[89.9,12.6],[83,12.6],[79,14],[72,14]],
  [[87.9,44.6],[80,44.6],[70,44.6]],
  [[86,80.25],[75,80.25],[61,80.25],[60,77.8]],
- [[37,101],[37,87]],[[44,104],[45,96]],[[68,109],[69.3,95]],
+ [[37,101],[37,91.1]],[[44,104],[45,96]],[[68,109],[69.3,95]],
  [[40.6,104],[40.4,112.3]],[[59,107],[58.7,115.5]],[[74.2,109.5],[72.4,116.7]]
  ])path(drive,p,2.86,3.735)
 }
@@ -498,6 +558,8 @@ face(0x94ae79,[-44,-78,.01],[-39,-100,3.65],[-45,-96,.01]);
 face(0x94ae79,[-45,-96,.01],[-39,-100,3.65],[-47,-147,3.65],[-54,-127,.01]);
 face(0x94ae79,[-54,-127,.01],[-47,-147,3.65],[-61,-149,.01]);
 face(0x8bad68,[-47,-147,3.65],[-43,-157,.01],[-61,-149,.01]);
+
+assembly30="slite";
 set("Wåtland Kran Arena",-99.6,-3);pitch(65,102,false);
 for(let y of [-12,12])dugout(1,45.8,y);
 // Stående bord med toppbord og stolper, målt i meter.
@@ -510,9 +572,25 @@ function plank(x,y,u,v,h=1.13,z=.13){
  box(0x885539,(x+u)/2,(y+v)/2,Math.abs(u-x)+.15,Math.abs(v-y)+.15,z+h-.06,.083)}
 for(let side of [-1,1])plank(-20.1,side*57.5,20.1,side*57.5,1.68,.02);
 
+
+assembly30=null;
+
+assembly30="elkem";
 set("Elkem Thamshavn Arena",-176,-6);pitch(64,100,true);
+
+assembly30=null;
+
+assembly30="mardahl";
 set("Orkla Mardahl Arena",-166,-108,P/2);pitch(64,100,true);
+
+assembly30=null;
+
+assembly30="bank";
 set("Bankløkka",-86,-118);pitch(40,60,true,true);
+
+assembly30=null;
+
+assembly30="cages";
 set("Ballbinger for knøttefotball");
 for(let [cx,cy] of [[-123,63],[-123,78.5],[-102,63],[-102,78.5],[-81,78.5]]){
  frame(cx,cy);
@@ -536,7 +614,11 @@ for(let [cx,cy] of [[-123,63],[-123,78.5],[-102,63],[-102,78.5],[-81,78.5]]){
  fence(s*9.53,-6.8,s*9.53,6.8,2.44,rail,.13,7)
  }}
 
+
+assembly30=null;
 set("Orklahallen");set("Garderober");
+
+assembly30="hall";
 set("Parkering");
 const lot=[[48,304],[53,273],[61,250],[73,238],[91,233],[132,234],[234,246],[256,268],[274,319],[295,395],[322,458],[381,558],[290,630],[244,603],[159,548],[68,419]].map(p=>nw(...p));
 fill6(lot,(a,b,c)=>flat(0x9b9f9e,.04,a,b,c));
@@ -619,6 +701,8 @@ set("BMX-bane",-318.36,-29.99,-1.075);
  path(0xb2a48e,[[-17,80],[-16,84],[-15,84.4]],2.2,.166);
 }
 
+
+assembly30=null;
 set("Trær og hekker");
 for(let i=0;i<42;i++){let x=-225+i*4;let y=-156-(x+224)*.075;box(reed,x,y,4.12,1.7,.03,1.86);if(i%4===0)tree(x,y-2,6+rnd()*5)}
 seed=429026972;
@@ -626,7 +710,7 @@ for(let j=0;j<15;j++)tree(60+1.15*sin(j),-82+j*7.7,5+rnd()*4);
 
 for(let j of [0,1,2,8])tree(-224,-50+j*11,4+rnd()*2);
 for(let [x,y] of [[-217,55],[-430,-36],[-459,-41],[-318,-98],[-303,-95],[-259,-85],[-246,-85],[-160,83],[-151,85],[-55,95],[-50,98],[-8,102]])tree(x,y,5+rnd()*4);
-for(let i=0;i<8;i++){let x=-229-i*12,y=-71-i*1.6;pole(ink,x,y,.04,.075,5.3);box(ink,x,y,.9,.27,5.32,.13);street(x,y,5.31)}
+for(let i=0;i<8;i++){let x=-229-i*12,y=-71-i*1.6;assembly30=v(x,y,.04);pole(ink,x,y,.04,.075,5.3);box(ink,x,y,.9,.27,5.32,.13);street(x,y,5.31);assembly30=null}
 
 const letters={M:[17,27,21,21,17,17,17],"Ø":[14,19,21,21,21,25,14],A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],G:[14,17,16,23,17,17,14],H:[17,17,17,31,17,17,17],I:[14,4,4,4,4,4,14],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],N:[17,25,25,21,19,19,17],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],V:[17,17,17,17,17,10,4]};
 function sign(t,x,y,z,h,c){let d=h/7;for(let i=0;i<t.length;i++)if(letters[t[i]])for(let j=0;j<7;j++){let r=letters[t[i]][j];for(let k=0;k<5;k++)if((16>>k)&r){let l=x+((i-t.length/2)*6+k)*d;wall(c,l,y,l+d*1.025,y,z+(6-j)*d,d*1.025)}}}
@@ -705,6 +789,8 @@ function oifMark(map,cloth){
  }}}
 function emblem(x,y,z,r){oifMark(([a,b])=>[x+(a-108.8095)*r/113.8395,y+.024,z+(113.8395-b)*r/113.8395])}
 
+
+assembly30="hall";
 set("Folkehelsesenteret");bath();
 roof(33.75,53.0,50.5,21.5,.1,16.45,blue);
 bands(9.3,58.7,42.86,46.75,16.52);bands(9.3,58.7,60,63.7,16.52);
@@ -974,12 +1060,14 @@ pole(steel,x+1.93*cos(a),y+1.93*sin(a),j*.147,.03,1.05,.03,4)}
 pole(rail,38.12,-5.38,0,.133,3.92);
 
 
+
+assembly30=null;
 set("Orklandbadet");bath();
 let walk=[[52,75],[60,76],[68,73],[90,63],[111,50],[124,38],[127,31],[125,23],[121,16],[115,10],[98,7],[77,4],[54,2],[24,-3],[10,-5]];
 path(0x9da19e,walk,3.28,.127);
 path(0x989997,[[54,76],[60,77],[66,82],[72,93],[74,107],[75,118],[76,132],[80,149],[86,163]],5,.119);
 
-for(let [x,y] of [[12,69.4],[19,84.75],[58,74],[76,86],[85,69],[106,58],[117,43],[126,19],[79,110],[5,18]]){pole(graphite,x,y,.09,.075,4.68);disc(graphite,x,y,.33,4.81);disc(steel,x,y,.28,4.79);street(x,y,4.74)}
+for(let [x,y] of [[12,69.4],[19,84.75],[58,74],[76,86],[85,69],[106,58],[117,43],[126,19],[79,110],[5,18]]){assembly30=v(x,y,.09);pole(graphite,x,y,.09,.075,4.68);disc(graphite,x,y,.33,4.81);disc(steel,x,y,.28,4.79);street(x,y,4.74);assembly30=null}
 
 // Området langs Gammelosen
 set("Gammelosen");
@@ -1025,21 +1113,21 @@ way11([[253,538],[317,531],[369,486],[401,452],[426,407],[465,385],[483,371]],2.
 way11([[357,286],[339,321],[330,357]],2.4,0xa5a597);
 way11([[302,643],[349,652],[382,641],[410,610]],3,0xafac9f,.187);
 for(let [u,v,a,l,w] of [[540,362,.56,10,5],[493,429,-.82,4.3,3.45],[460,464,-.82,9.6,4.7]]){
- frame(...xy(u,v),a-.6435);if(u===540){
+ frame(...xy(u,v),a-.6435);localBase30();if(u===540){
  box(0x936e50,0,0,l,w,0,.15);
  for(let k=0;k<46;k++)box(k%3?0xc69c71:0xd2ac7b,-l/2+(k+.5)*l/46,0,l/46-.012,w,.15,.06)
  }else{box(0x74503c,0,0,l,w,0,2.65);box(0x3d464a,0,0,l+.35,w+.36,2.65,.21)}}
 for(let [u,v] of [[375,287],[435,326],[491,362],[551,371]]){
- frame(...xy(u,v),-.07);
+ frame(...xy(u,v),-.07);localBase30();
  for(let x of [-.75,.75])box(rail,x,0,.12,.56,.045,.44);
  box(wood,0,0,2.1,.53,.48,.089);box(wood,0,.25,2.1,.08,.54,.42)}
 frame();
 for(let [u,v] of [[413,568],[424,561]]){
- frame(...xy(u,v),-1.21);
+ frame(...xy(u,v),-1.21);localBase30();
  box(0x414d49,0,0,3.05,1.76,.01,.58);
  box(0x263d46,0,0,3.12,1.81,.59,.09);
  for(let k of [-1,1])box(steel,k*1.46,0,.055,1.82,.68,.035)}
-frame();
+assembly30=null;frame();
 for(let i=0;i<17;i++){
  let t=i/16;
  tree(...xy(542+t*86,431-t*87+3*sin(i*2)),4+rnd()*4,.02,i%4===0)}
@@ -1066,6 +1154,8 @@ for(let [col,g,...verts] of tri.splice(firstLake)){
 seed=prev;
 }
 
+
+assembly30="hall";
 set("Hovedinngang");bath();
 for(let i=0;i<7;i++){let x=9+i*1.38;box(0x7d9d50,x,64.5,1.32,1.02,.115,.66)}
 for(let j=0;j<3;j++){let x=2.8-j*2.1;rect(snow,x,42,.112,9,.163)}
@@ -1102,6 +1192,8 @@ disc(0x9e8d7b,125,84,8.5,.157,34);arc(snow,125,84,4.4,.105,.162,-P*.68,P*.54);
 for(let x of [128,130])for(let y of [81,83])arc(snow,x,y,.84,.086,.17,0,T,18);
 pole(graphite,122,88,.17,.091,3.81);box(snow,122,87.8,1.84,.088,3.06,1.12);arc(red,122,87.34,.29,.064,3.17,0,T,18);
 
+
+assembly30=null;
 {
 const angle=-.36,H0=3.65,R=0xad4136,D=0x403631,L=0xf5f2df,J=0x292e31,B=0x235aa1,Y=0xe7bf2d,C=0xbcb9ac;
 let tx=0,ty=0;function loc(x=0,y=0,a=0,z=0){x+=tx;y+=ty;frame(cos(angle)*x-sin(angle)*y,-117+sin(angle)*x+cos(angle)*y,angle+a,H0+z)}
@@ -1137,13 +1229,17 @@ set("J.O. Rømmesmos vei");loc();
  for(let j=0;j<3;j++)face(j===1?asph:pave,p[j],q[j],q[j+1],p[j+1])}
 }
 // Tun og innkjøring
-rect(0xa3a5a2,3.5,-14.75,33,25,.033);rect(0xa3a5a2,-16.25,-8.3,7,3.8,.036);
+
+assembly30="farm";
+rect(0xa3a5a2,-17.8,-8.88,10.56,3.98,.031);rect(0xa3a5a2,3.5,-14.75,33,25,.033);rect(0xa3a5a2,-16.25,-8.3,7,3.8,.036);
 rect(0xa3a5a2,7.7,-26.5,18.5,14,.046);
 flat(0xa3a5a2,.119,[2,-32],[2,-36],[7,-36],[7,-32]);
 flat(0xa3a5a2,.14,[6,-32],[8,-38],[7.8,-39],[6.4,-39.94],[17,-40.25],[15,-39.2],[14,-37],[14,-32]);
 for(let y of [-35.6,-32.8,-30])rect(snow,4.77,y,4.97,.075,.14);
 for(let y of [-35,-32]){box(B,2.42,y,.06,.31,1.44,.27);box(L,2.46,y,.03,.12,1.49,.1)}
-for(let x of [-17,5.9,29]){pole(rail,x,-38.2,.04,.078,5.5,.052);box(ink,x,-38.57,.28,.92,5.48,.13);street(x,-38.76,5.46)}
+
+assembly30=null;
+for(let x of [-17,5.9,29]){assembly30=v(x,-38.2,.04);pole(rail,x,-38.2,.04,.078,5.5,.052);box(ink,x,-38.57,.28,.92,5.48,.13);street(x,-38.76,5.46);assembly30=null}
 box(L,-10,-41.55,.114,.114,.03,1.03);for(let h of [.41,.95])box(L,-10,-43.23,.079,3.45,h,.078);
 box(L,-10,-44.93,.09,.09,.4,.62);box(J,-10,-46.58,.14,.14,.06,.94);
 for(let y of [-46.46,-44.85])box(Y,-10,y,.095,.32,.81,.17);
@@ -1175,6 +1271,8 @@ for(let i=1;i<rows.length;i++){
  }}
 }
 
+
+assembly30="bridge";
 set("Skibrua");loc(-28,-40,-.21);
 const arch=t=>4.29-.022*t*t;
 for(let i=0;i<64;i++){
@@ -1218,8 +1316,12 @@ for(let [x,y] of [[-3,-4],[.9,-.85],[-2.95,3.4],[1.16,4.22]]){
  for(let k of [-1,1])box(beam,x+t,y+k*.71,.092,.12,.18,.31)}
  for(let k of [-1,1])box(oak,x,y+k*.71,1.95,.3,.5,.067);
  for(let j=-2;j<=2;j++)box(oak,x,y+j*.145,1.99,.137,.855,.06)}
+
+assembly30=null;
 loc();path(0xa3a5a2,[[-24,-38.3],[-24.33,-35],[-24.38,-20],[-24,-10],[-23,-7],[-19,-7],[-14,-7]],2.8,.076);
 }
+
+assembly30="farm";
 set("Nedre Rømme");loc();
 // De to røde fløyene rundt gårdsplassen.
 house(-10.28,-32.19,25.24,8.54,3.94,2.43,0x984337,0x666863,L);
@@ -1320,13 +1422,17 @@ tx=2.55;ty=2.97;
  loc(17.9,-26.6);for(let y of [-3.17,3.17]){box(0x7b6256,0,y,.66,.73,8.9,1.38);box(D,0,y,.79,.87,10.24,.162)}
 }
 
+assembly30=null;
+
 tx=0;ty=0;loc();for(let [x,y,h] of [[22,-37,3.38],[25,-34,3.6],[19,-37.2,2.7],[28,-35,4.7],[41,5,8.74],[-35,-46,4.2],[-39,-34,4.7]])tree(x,y,h,.01);
 
-tx=6;ty=3.4;set("Flerbrukshuset");house(0,0,32,11.8,4.44,2.72,0x40362e,0x444440,J);
+
+assembly30="farm";
+tx=6;ty=3.4;set("Flerbrukshuset");house(0,0,32,11.8,4.44,2.72,0x332c27,0x444440,J);
 loc();pole(steel,13.86,0,7,.31,.43,.45);pole(0x999b99,13.86,0,7.43,.45,.54,.27);
 for(let s of [-1,1]){
 loc(0,s*5.94,s===1?0:P);
-for(let x=-15.87;x<16;x+=.155)wall(Math.round(x*10)%3?0x523f32:0x63503f,x,.025,x+.039,.025,.32,4.11);
+for(let x=-15.87;x<16;x+=.155)wall(Math.round(x*10)%3?0x423832:0x53463d,x,.025,x+.039,.025,.32,4.11);
 if(s>0){
 pane(-10,.04,.09,9.37,2.69,10);pane(-3.63,.04,.09,2,2.68);pane(1.55,.04,.08,5.35,2.75,4);pane(10.8,.04,1.1,8.03,1.31,9);
 for(let [x,z,h,c] of [[-12.42,.06,2.75,Y],[-9.58,.06,2.75,B],[9.29,1.08,1.35,B],[13.02,1.08,1.35,Y]])box(c,x,.166,1.04,.075,z,h);
@@ -1358,56 +1464,112 @@ for(let x of [-12.7,.99,3.64]){
 // Veranda og garderobeinngang mot friidrettsbanen
 loc(0,0,0,-3.65);
 {
- const grey=0x989795, metal=0x838989,cap=0xc4c6bf,oak=0x88715b;
- box(grey,0,9.8,9.24,.56,.01,3.55);
+ const grey=0xd3cbb9,metal=0x353a3b,cap=0xbcb9ae,oak=0x88715b;
+ // Inngang trukket inn under tredekket. Lokale mål fra fasaden mot banen.
+ box(0x696761,0,6.02,9.3,.28,.01,3.32);
+ box(0x686862,0,8.18,9.25,4.26,3.12,.18);
+ box(grey,0,8.15,22,4.42,3.29,.375);
+ box(grey,0,10.29,9.25,.15,3.12,.26);
+ box(0x75746e,0,8.22,9.3,4.49,.015,.101);
  for(let k of [-1,1]){
-  let x=k*4.6;
-  face(grey,[x,10,.01],[x,10,3.65],[x,18,.01]);
-  emblem(k*3.29,10.09,1.97,.63)}
- box(0x494847,-1.17,10.115,1.97,.095,.106,2.73);
- pane(-1.17,10.19,.20,1.56,2.41,2,1,J,0x506671);
- box(J,-1.17,10.29,1.62,.05,1.21,.063);
- box(cap,-1.03,10.34,.038,.05,.95,.53);
- box(J,-1.17,10.23,2.08,.37,2.82,.09);
- box(0xffedc5,-1.17,10.37,.73,.064,2.765,.069);
- box(0x695848,0,8.08,22,4.54,3.46,.207);
+  box(k<0?0x958f83:0x827e76,k*4.58,8.1,.32,3.97,.01,3.28);
+  box(grey,k*7.71,10.18,6.58,.36,.01,3.31);
+  box(L,k*5.06,10.38,.73,.035,2.19,.82);
+  emblem(k*5.06,10.402,2.60,.322);
+  for(let u of [5.82,8.1,10.38])box(cap,k*u,10.366,.015,.009,.08,3.47);
+  box(cap,k*7.71,10.366,6.57,.012,2.01,.015);
+  for(let x of [1.7,3.44])for(let y of [7.14,9.46]){
+   box(J,k*x,y,.34,.24,3.095,.023);
+   rect(0xffedc5,k*x,y,.25,.16,3.092)
+  }
+  const a=[k*11,10,3.65],b=[k*11,18,.01],c=[k*4.6,18,.01],d=[k*4.6,12.04,.055];
+  if(k<0)b.splice(0,3,-11.30,17.33,-.495);
+  const m=a.map((v,j)=>v+(b[j]-v)*2.04/(b[1]-10));
+  if(k>0){face(0x94ae79,a,m,d);mulch33(m,b,d);mulch33(b,c,d)}
+ }
+ // Sort aluminiumsramme med overlys og glassfelt til høyre
+ box(0x10161b,1.96,6.22,4.72,.16,.117,2.744);
+ for(let j=0;j<4;j++){
+  const a=-.34+j*1.15;
+  windowPane([0x273537,0x203039,0x263942,0x2d4148][j],a+.03,6.308,a+1.12,6.308,.213,2.352);
+  windowPane(0x3c5058,a+.03,6.308,a+1.12,6.308,2.42,2.786);
+  box(J,a+.57,6.33,1.12,.034,.24,.105)
+ }
+ for(let x of [.52,3.43]){
+  box(steel,x,6.421,.031,.032,.97,.48);
+  for(let h of [.98,1.435])box(steel,x,6.37,.032,.113,h,.029)
+ }
+ box(0xb3b4ab,1.96,6.41,4.74,.39,.115,.023);
  for(let i=0;i<30;i++)box([0xb59a7e,0xbfa488,0xb79a7f,0xb1977f,0xbda184][i%5],0,5.925+i*.15,22,.143,3.665,.063);
- box(oak,0,10.365,22,.085,3.47,.258);
- for(let i=-8;i<=8;i++)pole(metal,i*1.36,10.25,3.72,.034,1.056);
- for(let z of [3.89,4.13,4.37,4.61,4.75])box(z>4.7?cap:metal,0,10.25,21.84,z>4.7?.085:.027,z,z>4.7?.059:.023);
+ box(oak,0,10.365,22,.085,3.625,.103);
+ for(let i=-6;i<=6;i++)box(metal,i*1.81,10.415,.052,.05,3.47,1.29);
+ for(let i=-90;i<=90;i++)box(metal,i*1.81/15,10.414,.014,.016,3.808,.788);
+ for(let z of [3.8,4.59,4.741])box(metal,0,10.415,21.76,.055,z,.033);
+ // Trapper på begge sider, med rekkverk og håndløper
+ const rise=(3.728-.116)/21,step=6.3/21;
+ for(let i=0;i<21;i++){
+  let x=-4.6-i*step,h=.116+(i+1)*rise;
+  box(0xb9b7ae,x-step/2,11.22,step,1.65,.01,h-.01,0xdcd9ce);
+  box(0x999991,x-.012,11.22,.024,1.65,h-.003,.006);
+  for(let y of [10.45,12.02])if(i%5===0)box(metal,x-.15,y,.043,.043,h,.98);
+  for(let j=0;j<2;j++)box(metal,x-.075-j*.15,12.02,.016,.019,h,.92+j*.086)
+ }
+ for(let y of [10.45,12.02])for(let h of [.99,.93]){
+  let a=.116+rise*.5+h;
+  face(metal,[-4.6,y,a],[-10.9,y,a+21*rise],[-10.9,y,a+21*rise+.055],[-4.6,y,a+.055]);
+  face(metal,[-4.6,y-.023,a],[-10.9,y-.023,a+21*rise],[-10.9,y+.023,a+21*rise],[-4.6,y+.023,a])
+ }
+ box(0xbcb9ae,-11.46,11.18,1.12,1.76,.013,3.708);
+ for(let i=0;i<21;i++){
+  let x=4.6+i*step,h=.116+(i+1)*rise;
+  box(0xb9b7ae,x+step/2,11.22,step,1.65,.01,h-.01,0xdcd9ce);
+  box(0x999991,x+.012,11.22,.024,1.65,h-.003,.006);
+  for(let y of [10.45,12.02])if(i%5===0)box(metal,x+.15,y,.043,.043,h,.98);
+  for(let j=0;j<2;j++)box(metal,x+.075+j*.15,12.02,.016,.019,h,.92+j*.086)
+ }
+ for(let y of [10.45,12.02])for(let h of [.99,.93]){
+  let a=.116+rise*.5+h;
+  face(metal,[4.6,y,a],[10.9,y,a+21*rise],[10.9,y,a+21*rise+.055],[4.6,y,a+.055]);
+  face(metal,[4.6,y-.023,a],[10.9,y-.023,a+21*rise],[10.9,y+.023,a+21*rise],[4.6,y+.023,a])
+ }
+ box(0xbcb9ae,11.46,11.18,1.12,1.76,.013,3.708);
  for(let k of [-1,1]){
   for(let i=0;i<3;i++)box(oak,k*(11.16+i*.32),8.08,.32,4.53,3.60,.103-i*.024,0xbaa188);
-  for(let i=0;i<5;i++)pole(metal,k*10.88,10.25-i*.42,3.72,.034,1.06);
-  for(let z of [3.89,4.13,4.37,4.61,4.75])box(metal,k*10.88,9.41,.048,1.68,z,.038);
   let x=k*7.35;
   box(timber,x,7.84,2.04,.65,4.48,.086);
   for(let j of [-1,1]){box(timber,x,7.84+j*.65,2,.27,4.14,.084);box(J,x+j*.71,7.84,.078,.9,3.725,.77)}
  }
  rect(0x666a69,0,14.02,9.2,8.06,.116);
- for(let k of [-1,1])box(cap,k*4.52,14.05,.15,7.93,.10,.13);
+ for(let k of [-1,1])box(cap,k*4.57,15.07,.15,5.95,.10,.16);
+
+assembly30=null;
 }
-tx=0;ty=0;loc();for(let j=0;j<5;j++)flag(-31+j*3.12,7.8,.02,8.37,[0,1,2,1,0][j]);
+tx=0;ty=0;loc();for(let j=0;j<5;j++){assembly30=v(-31+j*3.12,8.5,.02);flag(-31+j*3.12,8.5,.02,8.37,[0,1,2,1,0][j]);assembly30=null}
 frame();
 {
  const arc=(i,r)=>[r*cos(P*i/56),-straight-r*sin(P*i/56)],pave=0x666a69;
- for(let i=20;i<45;i++){
+ for(let i=18;i<45;i++){
   flat(pave,.119,arc(i,43.72),arc(i+1,43.72),arc(i+1,46.62),arc(i,46.62));
-  if(i<20||i>=24)line(0xc3c2b7,...arc(i,46.62),...arc(i+1,46.62),.105,.129);
-  if(i>=20&&i<24){
+  if(i<18||i>=22)line(0xc3c2b7,...arc(i,46.62),...arc(i+1,46.62),.105,.129);
+  if(i>=18&&i<22){
    flat(pave,.12,arc(i,43.22),arc(i+1,43.22),arc(i+1,43.8),arc(i,43.8));
-   flat(pave,.117,verandaPoint(4.6-(i-20)*2.3,17.98),verandaPoint(4.6-(i-19)*2.3,17.98),arc(i+1,46.5),arc(i,46.5))}
+   }
  }
  flat(pave,.119,arc(45,43.72),[-47,-72.2],[-47,-75.2],arc(45,46.62));
- flat(pave,.119,arc(20,43.72),arc(20,46.62),arc(19,44.9),arc(19,43.72));
- for(let i of [25,30,35,40]){let p=arc(i,46.32);pole(0x555b5c,...p,.12,.084,.78);pole(0xeee5cd,...p,.90,.079,.125)}
+ flat(pave,.119,arc(18,43.72),arc(18,46.62),arc(17,44.9),arc(17,43.72));
+ for(let i of [25,30,35,40]){let p=arc(i,46.32);pole(0x555b5c,...p,.12,.084,.78);pole(0xeee5cd,...p,.90,.079,.125);fixtures.push([...v(...p,.962),-1,0,0])}
 }
 
+
+assembly30="farm";
 loc(-10,3.4);for(let j=0;j<34;j++){let x=-j*.31,z=3.85-j*.11;box(0x69635a,x,0,.322,3.1,0,z);pole(rail,x,1.51,z,.032,1.03);box(steel,x,1.51,.34,.077,z+1,.082)}
+
+assembly30=null;
 }
 
 function dugout(s,x,y){
  const dark=0x543321,oak=0x956040,cedar=0x80492f;
- box(0xada99d,x,y,2.04,7.56,.09,.105);
+ box(0xada99d,x,y,2.04,7.56,-.35,.545);
  box(dark,x+s*.84,y,.09,7.32,.19,1.88);
  for(let j=0;j<12;j++){
  const c=[cedar,0x74422b,0x8a5536][j%3],z=.208+j*.151;
@@ -1422,10 +1584,12 @@ function dugout(s,x,y){
 
 // WGS84. Fra nordøstre linjekryss på Slitebanen til sørvestre hjørne av dekket
 // 63.305454, 9.844445 → 63.305394, 9.844514. Lokalt avvik (+6.781, +3.274) m.
+
+assembly30="club";
 set("Klubbhuset ved løpebanen",-52.29933,-64.17552);
 {
 let w=9,d=21.6,h=3.25,trim=0xede9dc;
-box(0x944037,-.75,0,7.5,d,.09,3.13);
+box(0x938e84,-.75,0,7.5,d,-.2,.30);box(0x944037,-.75,0,7.5,d,.09,3.13);
 for(let k of [-1,1])box(0x944037,3.75,k*6.9,1.5,7.8,.09,3.13);
 box(0xb6aa93,3.81,0,1.67,6,.06,.142);
 box(trim,3.75,0,1.5,6,3.16,.07);
@@ -1520,17 +1684,21 @@ frame();
  rail19(-52.38,-77.38,-52.38,-75.04);
  frame();rect(0xc8ac81,-58.58933,-50.53552,3.31,.38,.115);
 }
+
+assembly30=null;
 frame();
 path(0xa3a49f,[[-52,-49.1],[-49.6,-49.1],[-47.75,-49.65],[-46.3,-51.2],[-45.85,-53.4]],3.22,.161);
 path(0xa3a49f,[[-59,-80.45],[-53,-80.45],[-50.5,-80.1],[-48.45,-79.1],[-46.87,-77.6],[-46.08,-75.95],[-45.76,-74.2],[-45.76,-54],[-46.9,-48],[-46.4,-39],[-49,-7],[-49,6],[-47,16],[-48,39],[-53,52]],3.56,.151);
 flat(0xbcb9ae,.135,[-60,-82],[-56.6,-88.2],[-51.2,-88.55],[-48,-83.6],[-48,-77],[-60,-76]);
 }
 // Dommerbu med inngang i vest og vindusbånd mot sør
+
+assembly30="hut";
 set("Dommerbua",-49,-88.55,-.14);
 {
  const white=0xf8f5ec,red=0xa34537;
  rect(0x959690,0,0,5.1,5.4,.086);
- box(0x63615c,0,0,4.31,4.77,.09,.16);
+ box(0x63615c,0,0,4.31,4.77,-.12,.37);
  box(red,0,0,4.4,4.84,.25,2.38);
  for(let k of [-1,1]){
  face(red,[-2.2,k*2.42,2.62],[2.2,k*2.42,2.62],[2.2,k*2.42,2.66],[-2.2,k*2.42,3.3]);
@@ -1557,7 +1725,11 @@ set("Dommerbua",-49,-88.55,-.14);
  box(white,.856,1.55,2.33,.144,1.16,.074);
 }
 
+assembly30=null;
+
 // Østskråningen stiger fra x=46 til x=57.
+
+assembly30="oval";
 set("Betongtrinn øst");
 {
  const tones=[0x928e7e,0x898777,0x8b8a7b,0x9c9989,0x858578,0x999887];
@@ -1565,14 +1737,133 @@ set("Betongtrinn øst");
  let x=46.28+j*.86;
  for(let k=0;k<44;k++){
  let y=-37.4+k*1.68+(j%2)*.36;
- let height=.48+.285*j+.014*sin(k*11+j);
+ let height=.48+.31*j;
  let color=tones[(k*7+j*4+Math.floor(k/4))%6];
- box(0x686858,x+.406,y,.839,1.655,height-.43,.411,color);
+ box(0x686858,x+.406,y,.839,1.655,-.03,height+.011,color);
  box(color,x+.405,y,.867,1.658,height-.03,.03);
  if((k+j)%3===0)box(0x707055,x-.03,y+.32,.027,.71,height-.13,.069);
  if((k*3+j)%7===0)rect(0x7a7a62,x+.21,y-.38,.28,.52,height+.004)
  }
  }
+}
+
+assembly30=null;
+
+const controls=[[-600.0, -320.0, 0.0, 0.0, -1.5], [-600.0, 200.0, 0.0, 0.0, -1.5], [150.0, -320.0, -37.10069, -3.92887, 0.55], [150.0, 200.0, 0.0, 1.0, 0.55], [-43.8, -72.0, 0.0, 0.0, -0.175], [-43.8, -50.0, 0.0, 0.0, -0.175], [-43.8, 0.0, 0.0, 0.0, -0.175], [-43.8, 50.0, 0.0, 0.0, -0.175], [-43.8, 72.0, 0.0, 0.0, -0.175], [-20.0, -72.0, 0.0, 0.0, -0.175], [-20.0, -50.0, 0.0, 0.0, -0.175], [-20.0, 0.0, 0.0, 0.0, -0.175], [-20.0, 50.0, 0.0, 0.0, -0.175], [-20.0, 72.0, 0.0, 0.0, -0.175], [0.0, -72.0, 0.0, 0.0, -0.175], [0.0, -50.0, 0.0, 0.0, -0.175], [0.0, 0.0, 0.0, 0.0, -0.175], [0.0, 50.0, 0.0, 0.0, -0.175], [0.0, 72.0, 0.0, 0.0, -0.175], [20.0, -72.0, 0.0, 0.0, -0.175], [20.0, -50.0, 0.0, 0.0, -0.175], [20.0, 0.0, 0.0, 0.0, -0.175], [20.0, 50.0, 0.0, 0.0, -0.175], [20.0, 72.0, 0.0, 0.0, -0.175], [45.0, -72.0, 0.0, 0.0, -0.175], [45.0, -50.0, 0.0, 0.0, -0.175], [45.0, 0.0, 0.0, 0.0, -0.175], [45.0, 50.0, 0.0, 0.0, -0.175], [45.0, 72.0, 0.0, 0.0, -0.175], [-18.0, -91.0, 0.0, 0.0, -0.175], [-18.0, 91.0, 0.0, 0.0, -0.175], [0.0, -91.0, 0.0, 0.0, -0.175], [0.0, 91.0, 0.0, 0.0, -0.175], [18.0, -91.0, 0.0, 0.0, -0.175], [18.0, 91.0, 0.0, 0.0, -0.175], [-133.0, -56.0, -2.5, 1.2, -0.575], [-133.0, -3.0, -2.5, 1.2, -0.575], [-133.0, 50.0, -2.5, 1.2, -0.575], [-100.0, -56.0, -2.5, 1.2, -0.575], [-100.0, -3.0, -2.5, 1.2, -0.575], [-100.0, 50.0, -2.5, 1.2, -0.575], [-66.0, -56.0, -2.5, 1.2, -0.575], [-66.0, -3.0, -2.5, 1.2, -0.575], [-66.0, 50.0, -2.5, 1.2, -0.575], [-213.0, -62.0, -1.0, -3.0, -0.975], [-213.0, -6.0, -1.0, -3.0, -0.975], [-213.0, 50.0, -1.0, -3.0, -0.975], [-176.0, -62.0, -1.0, -3.0, -0.975], [-176.0, -6.0, -1.0, -3.0, -0.975], [-176.0, 50.0, -1.0, -3.0, -0.975], [-139.0, -62.0, -1.0, -3.0, -0.975], [-139.0, -6.0, -1.0, -3.0, -0.975], [-139.0, 50.0, -1.0, -3.0, -0.975], [-222.0, -145.0, -0.6, -0.3, -0.775], [-222.0, -108.0, -0.6, -0.3, -0.775], [-222.0, -71.0, -0.6, -0.3, -0.775], [-166.0, -145.0, -0.6, -0.3, -0.775], [-166.0, -108.0, -0.6, -0.3, -0.775], [-166.0, -71.0, -0.6, -0.3, -0.775], [-110.0, -145.0, -0.6, -0.3, -0.775], [-110.0, -108.0, -0.6, -0.3, -0.775], [-110.0, -71.0, -0.6, -0.3, -0.775], [-109.5, -152.0, -0.6, -0.3, -0.175], [-109.5, -118.0, -0.6, -0.3, -0.175], [-109.5, -84.0, -0.6, -0.3, -0.175], [-86.0, -152.0, -0.6, -0.3, -0.175], [-86.0, -118.0, -0.6, -0.3, -0.175], [-86.0, -84.0, -0.6, -0.3, -0.175], [-62.5, -152.0, -0.6, -0.3, -0.175], [-62.5, -118.0, -0.6, -0.3, -0.175], [-62.5, -84.0, -0.6, -0.3, -0.175], [-61.0, -76.0, -2.5, 1.2, -0.175], [-61.0, -64.0, -2.5, 1.2, -0.175], [-61.0, -54.0, -2.5, 1.2, -0.175], [-52.0, -76.0, -2.5, 1.2, -0.175], [-52.0, -64.0, -2.5, 1.2, -0.175], [-52.0, -54.0, -2.5, 1.2, -0.175], [-47.0, -76.0, -2.5, 1.2, -0.175], [-47.0, -64.0, -2.5, 1.2, -0.175], [-47.0, -54.0, -2.5, 1.2, -0.175], [-53.0, -93.0, -4.5, -6.1, -0.1], [-53.0, -86.0, -4.5, -6.1, -0.1], [-45.0, -93.0, -4.5, -6.1, -0.1], [-45.0, -86.0, -4.5, -6.1, -0.1], [-132.0, 56.0, -2.0, 1.0, -0.47], [-132.0, 87.0, -2.0, 1.0, -0.47], [-100.0, 56.0, -2.0, 1.0, -0.47], [-100.0, 87.0, -2.0, 1.0, -0.47], [-72.0, 56.0, -2.0, 1.0, -0.47], [-72.0, 87.0, -2.0, 1.0, -0.47], [-27.0, -157.0, 5.7, 3.1, 0.52], [-27.0, -130.0, 5.7, 3.1, 0.52], [-27.0, -109.0, 5.7, 3.1, 0.52], [0.0, -157.0, 5.7, 3.1, 0.52], [0.0, -130.0, 5.7, 3.1, 0.52], [0.0, -109.0, 5.7, 3.1, 0.52], [27.0, -157.0, 5.7, 3.1, 0.52], [27.0, -130.0, 5.7, 3.1, 0.52], [27.0, -109.0, 5.7, 3.1, 0.52], [-39.0, -144.0, 5.7, 3.1, 0.52], [-38.0, -113.0, 2.0, 2.0, 0.5], [-40.0, -106.0, 1.0, 1.0, 0.45], [-1.0, -102.0, 5.7, 3.1, 0.52], [13.0, -102.0, 5.7, 3.1, 0.52], [25.0, -102.0, 5.7, 3.1, 0.52], [25.0, -92.0, 2.0, 0.0, -0.175], [62.0, -196.0, -16.22123, 8.50732, 0.55], [80.0, -196.0, -16.45114, 5.63959, 0.55], [96.0, -196.0, -16.6555, 3.0905, 0.55], [62.0, -170.0, -12.07896, 8.17523, 0.55], [80.0, -170.0, -12.30886, 5.3075, 0.55], [96.0, -170.0, -12.51323, 2.75841, 0.55], [62.0, -129.0, -5.54691, 7.65155, 0.55], [80.0, -129.0, -5.77682, 4.78382, 0.55], [96.0, -129.0, -5.98118, 2.23473, 0.55], [62.0, -106.0, -2.0, 4.0, 0.5], [80.0, -106.0, -2.0, 4.0, 0.5], [96.0, -106.0, -2.0, 4.0, 0.5], [62.0, -93.0, 0.0, 1.0, 0.55], [80.0, -93.0, 0.0, 1.0, 0.55], [96.0, -93.0, 0.0, 1.0, 0.55], [62.0, -40.0, 0.0, 1.0, 0.55], [80.0, -40.0, 0.0, 1.0, 0.55], [96.0, -40.0, 0.0, 1.0, 0.55], [62.0, 0.0, 0.0, 1.0, 0.55], [80.0, 0.0, 0.0, 1.0, 0.55], [96.0, 0.0, 0.0, 1.0, 0.55], [62.0, 35.0, 0.0, 1.0, 0.55], [80.0, 35.0, 0.0, 1.0, 0.55], [96.0, 35.0, 0.0, 1.0, 0.55], [62.0, 68.0, 0.0, 1.0, 0.55], [80.0, 68.0, 0.0, 1.0, 0.55], [96.0, 68.0, 0.0, 1.0, 0.55], [62.0, 140.0, 0.0, 1.0, 0.55], [80.0, 140.0, 0.0, 1.0, 0.55], [96.0, 140.0, 0.0, 1.0, 0.55], [31.0, 94.0, 0.0, 1.0, 0.55], [19.0, 111.0, 1.0, 0.0, 0.5], [22.0, 130.0, 0.0, 1.0, 0.55], [44.0, 78.0, 0.0, 1.0, 0.55], [54.0, 55.0, 0.0, 1.0, 0.55], [57.0, 0.0, 0.0, 1.0, 0.55], [57.0, -46.0, 0.0, 1.0, 0.55], [-38.0, 121.0, -1.17143, 1.0, 0.06], [-120.0, 108.0, -2.0, 1.0, -0.47], [-150.0, 101.0, -1.93243, 0.91892, -0.5268], [-183.0, 90.0, -0.81757, -0.41892, -1.464], [-225.0, 63.0, 0.5, -2.0, -2.6], [-265.0, 45.0, 0.5, -2.0, -2.6], [-330.0, 14.0, 0.5, -2.0, -2.6], [-390.0, -15.0, 0.5, -2.0, -2.6], [-375.0, -81.0, 0.5, -2.0, -2.6], [-375.0, -55.0, 0.5, -2.0, -2.6], [-375.0, -28.0, 0.5, -2.0, -2.6], [-375.0, 0.0, 0.5, -2.0, -2.6], [-340.0, -81.0, 0.5, -2.0, -2.6], [-340.0, -55.0, 0.5, -2.0, -2.6], [-340.0, -28.0, 0.5, -2.0, -2.6], [-340.0, 0.0, 0.5, -2.0, -2.6], [-304.0, -81.0, 0.5, -2.0, -2.6], [-304.0, -55.0, 0.5, -2.0, -2.6], [-304.0, -28.0, 0.5, -2.0, -2.6], [-304.0, 0.0, 0.5, -2.0, -2.6], [-277.0, -81.0, 0.5, -2.0, -2.6], [-277.0, -55.0, 0.5, -2.0, -2.6], [-277.0, -28.0, 0.5, -2.0, -2.6], [-277.0, 0.0, 0.5, -2.0, -2.6], [-265.0, -81.0, 0.5, -2.0, -2.6], [-265.0, -55.0, 0.5, -2.0, -2.6], [-265.0, -28.0, 0.5, -2.0, -2.6], [-265.0, 0.0, 0.5, -2.0, -2.6], [-257.0, -55.0, 0.5, -2.0, -2.6], [-257.0, -15.0, 0.5, -2.0, -2.6], [-257.0, 10.0, 0.5, -2.0, -2.6], [-257.0, 36.0, 0.5, -2.0, -2.6], [-238.0, -55.0, 0.5, -2.0, -2.6], [-238.0, -15.0, 0.5, -2.0, -2.6], [-238.0, 10.0, 0.5, -2.0, -2.6], [-238.0, 36.0, 0.5, -2.0, -2.6], [-223.0, -55.0, 0.5, -2.0, -2.6], [-223.0, -15.0, 0.5, -2.0, -2.6], [-223.0, 10.0, 0.5, -2.0, -2.6], [-223.0, 36.0, 0.5, -2.0, -2.6], [-229.0, -72.0, 0.5, -2.0, -2.6], [-235.0, -100.0, 0.5, -2.0, -2.6], [-548.0, -157.0, 0.5, -2.0, -2.6], [-548.0, -115.0, 0.5, -2.0, -2.6], [-548.0, -90.0, 0.5, -2.0, -2.6], [-470.0, -157.0, 0.5, -2.0, -2.6], [-470.0, -115.0, 0.5, -2.0, -2.6], [-470.0, -90.0, 0.5, -2.0, -2.6], [-425.0, -157.0, 0.5, -2.0, -2.6], [-425.0, -115.0, 0.5, -2.0, -2.6], [-425.0, -90.0, 0.5, -2.0, -2.6], [-385.0, -157.0, 0.5, -2.0, -2.6], [-385.0, -115.0, 0.5, -2.0, -2.6], [-385.0, -90.0, 0.5, -2.0, -2.6], [-355.0, -157.0, 0.5, -2.0, -2.6], [-355.0, -115.0, 0.5, -2.0, -2.6], [-355.0, -90.0, 0.5, -2.0, -2.6], [-520.0, -62.0, 0.5, -2.0, -2.6], [-520.0, -27.0, 0.5, -2.0, -2.6], [-460.0, -62.0, 0.5, -2.0, -2.6], [-460.0, -27.0, 0.5, -2.0, -2.6], [-420.0, -62.0, 0.5, -2.0, -2.6], [-420.0, -27.0, 0.5, -2.0, -2.6], [-335.0, -152.0, 0.5, -2.0, -2.6], [-335.0, -117.0, 0.5, -2.0, -2.6], [-335.0, -92.0, 0.5, -2.0, -2.6], [-300.0, -152.0, 0.5, -2.0, -2.6], [-300.0, -117.0, 0.5, -2.0, -2.6], [-300.0, -92.0, 0.5, -2.0, -2.6], [-275.0, -152.0, 0.5, -2.0, -2.6], [-275.0, -117.0, 0.5, -2.0, -2.6], [-275.0, -92.0, 0.5, -2.0, -2.6], [-535.0, -235.0, 3.0, 1.0, -3.08], [-535.0, -188.0, 0.5, -2.0, -2.6], [-453.0, -235.0, 3.0, 1.0, -3.08], [-453.0, -188.0, 0.5, -2.0, -2.6], [-404.0, -235.0, 3.0, 1.0, -3.08], [-404.0, -188.0, 0.5, -2.0, -2.6], [-250.0, -270.0, 0.0, 0.0, -3.2], [-250.0, -230.0, 0.0, 0.0, -3.2], [-250.0, -200.0, 0.0, 0.0, -3.2], [-250.0, -165.5, 0.5, -2.0, -2.6], [-223.0, -270.0, 3.0, 1.0, -2.45], [-223.0, -230.0, 3.0, 1.0, -2.45], [-223.0, -200.0, 3.0, 1.0, -2.45], [-223.0, -167.525, 0.5, -2.0, -2.6], [-180.0, -270.0, 0.0, 1.0, -2.0907], [-180.0, -230.0, -1.0, 1.0, -1.85], [-180.0, -200.0, -1.0, 1.0, -1.85], [-180.0, -170.75, 0.0, 1.0, -2.0907], [-150.0, -270.0, -1.0, 1.0, -1.84], [-150.0, -230.0, -1.0, 1.0, -1.85], [-150.0, -200.0, -1.0, 1.0, -1.85], [-150.0, -173.0, -1.0, 1.0, -1.84], [-110.0, -270.0, -3.0, 0.0, -1.2667], [-110.0, -230.0, -1.0, 1.0, -1.85], [-110.0, -200.0, -1.0, 1.0, -1.85], [-110.0, -176.0, -1.0, 1.0, -1.85], [-60.0, -270.0, -7.0, 2.0, -0.55], [-60.0, -230.0, -7.0, 2.0, -0.55], [-60.0, -200.0, -7.0, 2.0, -0.55], [-60.0, -179.75, -7.0, 2.0, -0.55], [0.0, -270.0, -8.0, 5.0, 0.08], [0.0, -230.0, -8.0, 5.0, 0.08], [0.0, -200.0, -8.0, 5.0, 0.08], [0.0, -184.25, -8.0, 5.0, 0.08], [40.0, -270.0, -13.0, 8.0, 0.5], [40.0, -230.0, -13.0, 8.0, 0.5], [40.0, -200.0, -13.0, 8.0, 0.5], [40.0, -187.25, -13.0, 8.0, 0.5], [-150.0, -171.0, -1.0, 1.0, -1.84], [-150.0, -164.0, -1.0, 1.0, -1.37], [-226.0, -157.0, 0.5, -2.0, -2.6], [-178.0, -157.0, -1.0, 0.0, -0.97], [-60.0, -161.0, 0.0, 1.0, 0.02], [-48.0, -156.0, 0.0, 1.0, 0.3], [-392.08693, -238.45403, 0.0, 0.0, -5.6], [-387.09631, -231.79987, 0.0, 0.0, -4.35], [-381.92745, -224.90807, 0.0, 0.0, -3.45], [-381.51157, -224.84866, 0.0, 0.0, -5.6], [-376.52095, -218.1945, 0.0, 0.0, -4.35], [-371.3521, -211.30269, 0.0, 0.0, -3.45], [-370.16385, -210.70857, 0.0, 0.0, -5.6], [-365.17323, -204.05441, 0.0, 0.0, -4.35], [-360.00438, -197.1626, 0.0, 0.0, -3.45], [-363.15322, -209.28268, 0.0, 0.0, -5.6], [-358.1626, -202.62852, 0.0, 0.0, -4.35], [-352.99375, -195.73671, 0.0, 0.0, -3.45], [-352.45904, -208.39149, 0.0, 0.0, -5.6], [-347.46842, -201.73734, 0.0, 0.0, -4.35], [-342.29956, -194.84553, 0.0, 0.0, -3.45], [-341.82427, -208.56973, 0.0, 0.0, -5.6], [-336.83365, -201.91557, 0.0, 0.0, -4.35], [-331.66479, -195.02376, 0.0, 0.0, -3.45], [-332.02126, -208.86679, 0.0, 0.0, -5.6], [-327.03064, -202.21263, 0.0, 0.0, -4.35], [-321.86179, -195.32083, 0.0, 0.0, -3.45], [-323.94121, -210.47092, 0.0, 0.0, -5.6], [-318.95059, -203.81676, 0.0, 0.0, -4.35], [-313.78174, -196.92495, 0.0, 0.0, -3.45], [-315.26704, -211.77799, 0.0, 0.0, -5.6], [-310.27642, -205.12383, 0.0, 0.0, -4.35], [-305.10757, -198.23202, 0.0, 0.0, -3.45], [-305.16698, -212.66917, 0.0, 0.0, -5.6], [-300.17636, -206.01501, 0.0, 0.0, -4.35], [-295.0075, -199.1232, 0.0, 0.0, -3.45], [-294.29456, -214.51094, 0.0, 0.0, -5.6], [-289.30394, -207.85679, 0.0, 0.0, -4.35], [-284.13508, -200.96498, 0.0, 0.0, -3.45], [-288.53158, -216.2339, 0.0, 0.0, -5.6], [-283.54096, -209.57974, 0.0, 0.0, -4.35], [-278.37211, -202.68793, 0.0, 0.0, -3.45], [-285.08568, -219.56098, 0.0, 0.0, -5.6], [-280.09506, -212.90682, 0.0, 0.0, -4.35], [-274.9262, -206.01501, 0.0, 0.0, -3.45], [-282.53096, -225.5616, 0.0, 0.0, -5.6], [-277.54034, -218.90744, 0.0, 0.0, -4.35], [-272.37148, -212.01563, 0.0, 0.0, -3.45], [-280.03565, -238.57286, 0.0, 0.0, -5.6], [-275.04503, -231.9187, 0.0, 0.0, -4.35], [-269.87617, -225.02689, 0.0, 0.0, -3.45], [-276.64916, -247.42527, 0.0, 0.0, -5.6], [-271.65854, -240.77111, 0.0, 0.0, -4.35], [-266.48968, -233.8793, 0.0, 0.0, -3.45], [-269.5197, -258.71357, 0.0, 0.0, -5.6], [-264.52908, -252.05941, 0.0, 0.0, -4.35], [-259.36023, -245.1676, 0.0, 0.0, -3.45], [-265.65791, -270.89306, 0.0, 0.0, -5.6], [-260.66729, -264.2389, 0.0, 0.0, -4.35], [-390.0, -260.0, 0.0, 0.0, -5.6], [-362.0, -260.0, 0.0, 0.0, -5.6], [-310.0, -260.0, 0.0, 0.0, -5.6], [-275.0, -260.0, 0.0, 0.0, -5.6], [-307.0, -227.0, 0.0, 0.0, -5.6], [-325.0, -229.0, 0.0, 0.0, -5.6], [-295.0, -229.0, 0.0, 0.0, -5.6], [-314.0, -192.0, 0.0, 0.0, -3.4], [-257.0, -162.0, 0.5, -2.0, -2.6], [26.0, 90.0, 0.0, 1.0, 0.55], [26.0, 96.0, 0.0, 1.0, 0.55], [26.0, 101.0, 0.0, 1.0, 0.55], [32.0, 90.0, 0.0, 1.0, 0.55], [32.0, 96.0, 0.0, 1.0, 0.55], [32.0, 101.0, 0.0, 1.0, 0.55], [36.0, 90.0, 0.0, 1.0, 0.55], [36.0, 96.0, 0.0, 1.0, 0.55], [36.0, 101.0, 0.0, 1.0, 0.55], [-313.0, -192.5, 0.0, 0.0, -3.4], [-316.0, -194.0, 0.0, 0.0, -3.4], [-313.0, -195.0, 0.0, 0.0, -3.4], [-37.543, -72.0, 0.0, 0.0, -0.175], [-37.543, 72.0, 0.0, 0.0, -0.175], [-31.286, -72.0, 0.0, 0.0, -0.175], [-31.286, 72.0, 0.0, 0.0, -0.175], [-25.029, -72.0, 0.0, 0.0, -0.175], [-25.029, 72.0, 0.0, 0.0, -0.175], [-18.771, -72.0, 0.0, 0.0, -0.175], [-18.771, 72.0, 0.0, 0.0, -0.175], [-12.514, -72.0, 0.0, 0.0, -0.175], [-12.514, 72.0, 0.0, 0.0, -0.175], [-6.257, -72.0, 0.0, 0.0, -0.175], [-6.257, 72.0, 0.0, 0.0, -0.175], [6.257, -72.0, 0.0, 0.0, -0.175], [6.257, 72.0, 0.0, 0.0, -0.175], [12.514, -72.0, 0.0, 0.0, -0.175], [12.514, 72.0, 0.0, 0.0, -0.175], [18.771, -72.0, 0.0, 0.0, -0.175], [18.771, 72.0, 0.0, 0.0, -0.175], [25.029, -72.0, 0.0, 0.0, -0.175], [25.029, 72.0, 0.0, 0.0, -0.175], [31.286, -72.0, 0.0, 0.0, -0.175], [31.286, 72.0, 0.0, 0.0, -0.175], [37.543, -72.0, 0.0, 0.0, -0.175], [37.543, 72.0, 0.0, 0.0, -0.175], [43.8, -72.0, 0.0, 0.0, -0.175], [43.8, 72.0, 0.0, 0.0, -0.175], [-43.8, -66.0, 0.0, 0.0, -0.175], [43.8, -66.0, 0.0, 0.0, -0.175], [-43.8, -60.0, 0.0, 0.0, -0.175], [43.8, -60.0, 0.0, 0.0, -0.175], [-43.8, -54.0, 0.0, 0.0, -0.175], [43.8, -54.0, 0.0, 0.0, -0.175], [-43.8, -48.0, 0.0, 0.0, -0.175], [43.8, -48.0, 0.0, 0.0, -0.175], [-43.8, -42.0, 0.0, 0.0, -0.175], [43.8, -42.0, 0.0, 0.0, -0.175], [-43.8, -36.0, 0.0, 0.0, -0.175], [43.8, -36.0, 0.0, 0.0, -0.175], [-43.8, -30.0, 0.0, 0.0, -0.175], [43.8, -30.0, 0.0, 0.0, -0.175], [-43.8, -24.0, 0.0, 0.0, -0.175], [43.8, -24.0, 0.0, 0.0, -0.175], [-43.8, -18.0, 0.0, 0.0, -0.175], [43.8, -18.0, 0.0, 0.0, -0.175], [-43.8, -12.0, 0.0, 0.0, -0.175], [43.8, -12.0, 0.0, 0.0, -0.175], [-43.8, -6.0, 0.0, 0.0, -0.175], [43.8, -6.0, 0.0, 0.0, -0.175], [43.8, 0.0, 0.0, 0.0, -0.175], [-43.8, 6.0, 0.0, 0.0, -0.175], [43.8, 6.0, 0.0, 0.0, -0.175], [-43.8, 12.0, 0.0, 0.0, -0.175], [43.8, 12.0, 0.0, 0.0, -0.175], [-43.8, 18.0, 0.0, 0.0, -0.175], [43.8, 18.0, 0.0, 0.0, -0.175], [-43.8, 24.0, 0.0, 0.0, -0.175], [43.8, 24.0, 0.0, 0.0, -0.175], [-43.8, 30.0, 0.0, 0.0, -0.175], [43.8, 30.0, 0.0, 0.0, -0.175], [-43.8, 36.0, 0.0, 0.0, -0.175], [43.8, 36.0, 0.0, 0.0, -0.175], [-43.8, 42.0, 0.0, 0.0, -0.175], [43.8, 42.0, 0.0, 0.0, -0.175], [-43.8, 48.0, 0.0, 0.0, -0.175], [43.8, 48.0, 0.0, 0.0, -0.175], [-43.8, 54.0, 0.0, 0.0, -0.175], [43.8, 54.0, 0.0, 0.0, -0.175], [-43.8, 60.0, 0.0, 0.0, -0.175], [43.8, 60.0, 0.0, 0.0, -0.175], [-43.8, 66.0, 0.0, 0.0, -0.175], [43.8, 66.0, 0.0, 0.0, -0.175], [-126.909, -56.0, -2.5, 1.2, -0.575], [-126.909, 50.0, -2.5, 1.2, -0.575], [-120.818, -56.0, -2.5, 1.2, -0.575], [-120.818, 50.0, -2.5, 1.2, -0.575], [-114.727, -56.0, -2.5, 1.2, -0.575], [-114.727, 50.0, -2.5, 1.2, -0.575], [-108.636, -56.0, -2.5, 1.2, -0.575], [-108.636, 50.0, -2.5, 1.2, -0.575], [-102.545, -56.0, -2.5, 1.2, -0.575], [-102.545, 50.0, -2.5, 1.2, -0.575], [-96.455, -56.0, -2.5, 1.2, -0.575], [-96.455, 50.0, -2.5, 1.2, -0.575], [-90.364, -56.0, -2.5, 1.2, -0.575], [-90.364, 50.0, -2.5, 1.2, -0.575], [-84.273, -56.0, -2.5, 1.2, -0.575], [-84.273, 50.0, -2.5, 1.2, -0.575], [-78.182, -56.0, -2.5, 1.2, -0.575], [-78.182, 50.0, -2.5, 1.2, -0.575], [-72.091, -56.0, -2.5, 1.2, -0.575], [-72.091, 50.0, -2.5, 1.2, -0.575], [-133.0, -49.765, -2.5, 1.2, -0.575], [-66.0, -49.765, -2.5, 1.2, -0.575], [-133.0, -43.529, -2.5, 1.2, -0.575], [-66.0, -43.529, -2.5, 1.2, -0.575], [-133.0, -37.294, -2.5, 1.2, -0.575], [-66.0, -37.294, -2.5, 1.2, -0.575], [-133.0, -31.059, -2.5, 1.2, -0.575], [-66.0, -31.059, -2.5, 1.2, -0.575], [-133.0, -24.824, -2.5, 1.2, -0.575], [-66.0, -24.824, -2.5, 1.2, -0.575], [-133.0, -18.588, -2.5, 1.2, -0.575], [-66.0, -18.588, -2.5, 1.2, -0.575], [-133.0, -12.353, -2.5, 1.2, -0.575], [-66.0, -12.353, -2.5, 1.2, -0.575], [-133.0, -6.118, -2.5, 1.2, -0.575], [-66.0, -6.118, -2.5, 1.2, -0.575], [-133.0, 0.118, -2.5, 1.2, -0.575], [-66.0, 0.118, -2.5, 1.2, -0.575], [-133.0, 6.353, -2.5, 1.2, -0.575], [-66.0, 6.353, -2.5, 1.2, -0.575], [-133.0, 12.588, -2.5, 1.2, -0.575], [-66.0, 12.588, -2.5, 1.2, -0.575], [-133.0, 18.824, -2.5, 1.2, -0.575], [-66.0, 18.824, -2.5, 1.2, -0.575], [-133.0, 25.059, -2.5, 1.2, -0.575], [-66.0, 25.059, -2.5, 1.2, -0.575], [-133.0, 31.294, -2.5, 1.2, -0.575], [-66.0, 31.294, -2.5, 1.2, -0.575], [-133.0, 37.529, -2.5, 1.2, -0.575], [-66.0, 37.529, -2.5, 1.2, -0.575], [-133.0, 43.765, -2.5, 1.2, -0.575], [-66.0, 43.765, -2.5, 1.2, -0.575], [-206.833, -62.0, -1.0, -3.0, -0.975], [-206.833, 50.0, -1.0, -3.0, -0.975], [-200.667, -62.0, -1.0, -3.0, -0.975], [-200.667, 50.0, -1.0, -3.0, -0.975], [-194.5, -62.0, -1.0, -3.0, -0.975], [-194.5, 50.0, -1.0, -3.0, -0.975], [-188.333, -62.0, -1.0, -3.0, -0.975], [-188.333, 50.0, -1.0, -3.0, -0.975], [-182.167, -62.0, -1.0, -3.0, -0.975], [-182.167, 50.0, -1.0, -3.0, -0.975], [-169.833, -62.0, -1.0, -3.0, -0.975], [-169.833, 50.0, -1.0, -3.0, -0.975], [-163.667, -62.0, -1.0, -3.0, -0.975], [-163.667, 50.0, -1.0, -3.0, -0.975], [-157.5, -62.0, -1.0, -3.0, -0.975], [-157.5, 50.0, -1.0, -3.0, -0.975], [-151.333, -62.0, -1.0, -3.0, -0.975], [-151.333, 50.0, -1.0, -3.0, -0.975], [-145.167, -62.0, -1.0, -3.0, -0.975], [-145.167, 50.0, -1.0, -3.0, -0.975], [-213.0, -55.778, -1.0, -3.0, -0.975], [-139.0, -55.778, -1.0, -3.0, -0.975], [-213.0, -49.556, -1.0, -3.0, -0.975], [-139.0, -49.556, -1.0, -3.0, -0.975], [-213.0, -43.333, -1.0, -3.0, -0.975], [-139.0, -43.333, -1.0, -3.0, -0.975], [-213.0, -37.111, -1.0, -3.0, -0.975], [-139.0, -37.111, -1.0, -3.0, -0.975], [-213.0, -30.889, -1.0, -3.0, -0.975], [-139.0, -30.889, -1.0, -3.0, -0.975], [-213.0, -24.667, -1.0, -3.0, -0.975], [-139.0, -24.667, -1.0, -3.0, -0.975], [-213.0, -18.444, -1.0, -3.0, -0.975], [-139.0, -18.444, -1.0, -3.0, -0.975], [-213.0, -12.222, -1.0, -3.0, -0.975], [-139.0, -12.222, -1.0, -3.0, -0.975], [-213.0, 0.222, -1.0, -3.0, -0.975], [-139.0, 0.222, -1.0, -3.0, -0.975], [-213.0, 6.444, -1.0, -3.0, -0.975], [-139.0, 6.444, -1.0, -3.0, -0.975], [-213.0, 12.667, -1.0, -3.0, -0.975], [-139.0, 12.667, -1.0, -3.0, -0.975], [-213.0, 18.889, -1.0, -3.0, -0.975], [-139.0, 18.889, -1.0, -3.0, -0.975], [-213.0, 25.111, -1.0, -3.0, -0.975], [-139.0, 25.111, -1.0, -3.0, -0.975], [-213.0, 31.333, -1.0, -3.0, -0.975], [-139.0, 31.333, -1.0, -3.0, -0.975], [-213.0, 37.556, -1.0, -3.0, -0.975], [-139.0, 37.556, -1.0, -3.0, -0.975], [-213.0, 43.778, -1.0, -3.0, -0.975], [-139.0, 43.778, -1.0, -3.0, -0.975], [-215.778, -145.0, -0.6, -0.3, -0.775], [-215.778, -71.0, -0.6, -0.3, -0.775], [-209.556, -145.0, -0.6, -0.3, -0.775], [-209.556, -71.0, -0.6, -0.3, -0.775], [-203.333, -145.0, -0.6, -0.3, -0.775], [-203.333, -71.0, -0.6, -0.3, -0.775], [-197.111, -145.0, -0.6, -0.3, -0.775], [-197.111, -71.0, -0.6, -0.3, -0.775], [-190.889, -145.0, -0.6, -0.3, -0.775], [-190.889, -71.0, -0.6, -0.3, -0.775], [-184.667, -145.0, -0.6, -0.3, -0.775], [-184.667, -71.0, -0.6, -0.3, -0.775], [-178.444, -145.0, -0.6, -0.3, -0.775], [-178.444, -71.0, -0.6, -0.3, -0.775], [-172.222, -145.0, -0.6, -0.3, -0.775], [-172.222, -71.0, -0.6, -0.3, -0.775], [-159.778, -145.0, -0.6, -0.3, -0.775], [-159.778, -71.0, -0.6, -0.3, -0.775], [-153.556, -145.0, -0.6, -0.3, -0.775], [-153.556, -71.0, -0.6, -0.3, -0.775], [-147.333, -145.0, -0.6, -0.3, -0.775], [-147.333, -71.0, -0.6, -0.3, -0.775], [-141.111, -145.0, -0.6, -0.3, -0.775], [-141.111, -71.0, -0.6, -0.3, -0.775], [-134.889, -145.0, -0.6, -0.3, -0.775], [-134.889, -71.0, -0.6, -0.3, -0.775], [-128.667, -145.0, -0.6, -0.3, -0.775], [-128.667, -71.0, -0.6, -0.3, -0.775], [-122.444, -145.0, -0.6, -0.3, -0.775], [-122.444, -71.0, -0.6, -0.3, -0.775], [-116.222, -145.0, -0.6, -0.3, -0.775], [-116.222, -71.0, -0.6, -0.3, -0.775], [-222.0, -138.833, -0.6, -0.3, -0.775], [-110.0, -138.833, -0.6, -0.3, -0.775], [-222.0, -132.667, -0.6, -0.3, -0.775], [-110.0, -132.667, -0.6, -0.3, -0.775], [-222.0, -126.5, -0.6, -0.3, -0.775], [-110.0, -126.5, -0.6, -0.3, -0.775], [-222.0, -120.333, -0.6, -0.3, -0.775], [-110.0, -120.333, -0.6, -0.3, -0.775], [-222.0, -114.167, -0.6, -0.3, -0.775], [-110.0, -114.167, -0.6, -0.3, -0.775], [-222.0, -101.833, -0.6, -0.3, -0.775], [-110.0, -101.833, -0.6, -0.3, -0.775], [-222.0, -95.667, -0.6, -0.3, -0.775], [-110.0, -95.667, -0.6, -0.3, -0.775], [-222.0, -89.5, -0.6, -0.3, -0.775], [-110.0, -89.5, -0.6, -0.3, -0.775], [-222.0, -83.333, -0.6, -0.3, -0.775], [-110.0, -83.333, -0.6, -0.3, -0.775], [-222.0, -77.167, -0.6, -0.3, -0.775], [-110.0, -77.167, -0.6, -0.3, -0.775], [-102.786, -152.0, -0.6, -0.3, -0.175], [-102.786, -84.0, -0.6, -0.3, -0.175], [-96.071, -152.0, -0.6, -0.3, -0.175], [-96.071, -84.0, -0.6, -0.3, -0.175], [-89.357, -152.0, -0.6, -0.3, -0.175], [-89.357, -84.0, -0.6, -0.3, -0.175], [-82.643, -152.0, -0.6, -0.3, -0.175], [-82.643, -84.0, -0.6, -0.3, -0.175], [-75.929, -152.0, -0.6, -0.3, -0.175], [-75.929, -84.0, -0.6, -0.3, -0.175], [-69.214, -152.0, -0.6, -0.3, -0.175], [-69.214, -84.0, -0.6, -0.3, -0.175], [-109.5, -145.818, -0.6, -0.3, -0.175], [-62.5, -145.818, -0.6, -0.3, -0.175], [-109.5, -139.636, -0.6, -0.3, -0.175], [-62.5, -139.636, -0.6, -0.3, -0.175], [-109.5, -133.455, -0.6, -0.3, -0.175], [-62.5, -133.455, -0.6, -0.3, -0.175], [-109.5, -127.273, -0.6, -0.3, -0.175], [-62.5, -127.273, -0.6, -0.3, -0.175], [-109.5, -121.091, -0.6, -0.3, -0.175], [-62.5, -121.091, -0.6, -0.3, -0.175], [-109.5, -114.909, -0.6, -0.3, -0.175], [-62.5, -114.909, -0.6, -0.3, -0.175], [-109.5, -108.727, -0.6, -0.3, -0.175], [-62.5, -108.727, -0.6, -0.3, -0.175], [-109.5, -102.545, -0.6, -0.3, -0.175], [-62.5, -102.545, -0.6, -0.3, -0.175], [-109.5, -96.364, -0.6, -0.3, -0.175], [-62.5, -96.364, -0.6, -0.3, -0.175], [-109.5, -90.182, -0.6, -0.3, -0.175], [-62.5, -90.182, -0.6, -0.3, -0.175], [-109.5, -145.0, -0.6, -0.3, -0.175], [-110.0, -141.0, -0.6, -0.3, -0.775], [-109.5, -141.0, -0.6, -0.3, -0.175], [-110.0, -137.0, -0.6, -0.3, -0.775], [-109.5, -137.0, -0.6, -0.3, -0.175], [-110.0, -133.0, -0.6, -0.3, -0.775], [-109.5, -133.0, -0.6, -0.3, -0.175], [-110.0, -129.0, -0.6, -0.3, -0.775], [-109.5, -129.0, -0.6, -0.3, -0.175], [-110.0, -125.0, -0.6, -0.3, -0.775], [-109.5, -125.0, -0.6, -0.3, -0.175], [-110.0, -121.0, -0.6, -0.3, -0.775], [-109.5, -121.0, -0.6, -0.3, -0.175], [-110.0, -117.0, -0.6, -0.3, -0.775], [-109.5, -117.0, -0.6, -0.3, -0.175], [-110.0, -113.0, -0.6, -0.3, -0.775], [-109.5, -113.0, -0.6, -0.3, -0.175], [-110.0, -109.0, -0.6, -0.3, -0.775], [-109.5, -109.0, -0.6, -0.3, -0.175], [-110.0, -105.0, -0.6, -0.3, -0.775], [-109.5, -105.0, -0.6, -0.3, -0.175], [-110.0, -101.0, -0.6, -0.3, -0.775], [-109.5, -101.0, -0.6, -0.3, -0.175], [-110.0, -97.0, -0.6, -0.3, -0.775], [-109.5, -97.0, -0.6, -0.3, -0.175], [-110.0, -93.0, -0.6, -0.3, -0.775], [-109.5, -93.0, -0.6, -0.3, -0.175], [-110.0, -89.0, -0.6, -0.3, -0.775], [-109.5, -89.0, -0.6, -0.3, -0.175], [-110.0, -85.0, -0.6, -0.3, -0.775], [-109.5, -85.0, -0.6, -0.3, -0.175], [-536.0, -165.0, 0.5, -2.0, -2.6], [-536.0, 56.0, 0.5, -2.0, -2.6], [-524.964, -165.0, 0.5, -2.0, -2.6], [-524.964, 56.0, 0.5, -2.0, -2.6], [-513.929, -165.0, 0.5, -2.0, -2.6], [-513.929, 56.0, 0.5, -2.0, -2.6], [-502.893, -165.0, 0.5, -2.0, -2.6], [-502.893, 56.0, 0.5, -2.0, -2.6], [-491.857, -165.0, 0.5, -2.0, -2.6], [-491.857, 56.0, 0.5, -2.0, -2.6], [-480.821, -165.0, 0.5, -2.0, -2.6], [-480.821, 56.0, 0.5, -2.0, -2.6], [-469.786, -165.0, 0.5, -2.0, -2.6], [-469.786, 56.0, 0.5, -2.0, -2.6], [-458.75, -165.0, 0.5, -2.0, -2.6], [-458.75, 56.0, 0.5, -2.0, -2.6], [-447.714, -165.0, 0.5, -2.0, -2.6], [-447.714, 56.0, 0.5, -2.0, -2.6], [-436.679, -165.0, 0.5, -2.0, -2.6], [-436.679, 56.0, 0.5, -2.0, -2.6], [-425.643, -165.0, 0.5, -2.0, -2.6], [-425.643, 56.0, 0.5, -2.0, -2.6], [-414.607, -165.0, 0.5, -2.0, -2.6], [-414.607, 56.0, 0.5, -2.0, -2.6], [-403.571, -165.0, 0.5, -2.0, -2.6], [-403.571, 56.0, 0.5, -2.0, -2.6], [-392.536, -165.0, 0.5, -2.0, -2.6], [-392.536, 56.0, 0.5, -2.0, -2.6], [-381.5, -165.0, 0.5, -2.0, -2.6], [-381.5, 56.0, 0.5, -2.0, -2.6], [-370.464, -165.0, 0.5, -2.0, -2.6], [-370.464, 56.0, 0.5, -2.0, -2.6], [-359.429, -165.0, 0.5, -2.0, -2.6], [-359.429, 56.0, 0.5, -2.0, -2.6], [-348.393, -165.0, 0.5, -2.0, -2.6], [-348.393, 56.0, 0.5, -2.0, -2.6], [-337.357, -165.0, 0.5, -2.0, -2.6], [-337.357, 56.0, 0.5, -2.0, -2.6], [-326.321, -165.0, 0.5, -2.0, -2.6], [-326.321, 56.0, 0.5, -2.0, -2.6], [-315.286, -165.0, 0.5, -2.0, -2.6], [-315.286, 56.0, 0.5, -2.0, -2.6], [-304.25, -165.0, 0.5, -2.0, -2.6], [-304.25, 56.0, 0.5, -2.0, -2.6], [-293.214, -165.0, 0.5, -2.0, -2.6], [-293.214, 56.0, 0.5, -2.0, -2.6], [-282.179, -165.0, 0.5, -2.0, -2.6], [-282.179, 56.0, 0.5, -2.0, -2.6], [-271.143, -165.0, 0.5, -2.0, -2.6], [-271.143, 56.0, 0.5, -2.0, -2.6], [-260.107, -165.0, 0.5, -2.0, -2.6], [-260.107, 56.0, 0.5, -2.0, -2.6], [-249.071, -165.0, 0.5, -2.0, -2.6], [-249.071, 56.0, 0.5, -2.0, -2.6], [-238.036, -165.0, 0.5, -2.0, -2.6], [-238.036, 56.0, 0.5, -2.0, -2.6], [-227.0, -165.0, 0.5, -2.0, -2.6], [-227.0, 56.0, 0.5, -2.0, -2.6], [-536.0, -153.95, 0.5, -2.0, -2.6], [-227.0, -153.95, 0.5, -2.0, -2.6], [-536.0, -142.9, 0.5, -2.0, -2.6], [-227.0, -142.9, 0.5, -2.0, -2.6], [-536.0, -131.85, 0.5, -2.0, -2.6], [-227.0, -131.85, 0.5, -2.0, -2.6], [-536.0, -120.8, 0.5, -2.0, -2.6], [-227.0, -120.8, 0.5, -2.0, -2.6], [-536.0, -109.75, 0.5, -2.0, -2.6], [-227.0, -109.75, 0.5, -2.0, -2.6], [-536.0, -98.7, 0.5, -2.0, -2.6], [-227.0, -98.7, 0.5, -2.0, -2.6], [-536.0, -87.65, 0.5, -2.0, -2.6], [-227.0, -87.65, 0.5, -2.0, -2.6], [-536.0, -76.6, 0.5, -2.0, -2.6], [-227.0, -76.6, 0.5, -2.0, -2.6], [-536.0, -65.55, 0.5, -2.0, -2.6], [-227.0, -65.55, 0.5, -2.0, -2.6], [-536.0, -54.5, 0.5, -2.0, -2.6], [-227.0, -54.5, 0.5, -2.0, -2.6], [-536.0, -43.45, 0.5, -2.0, -2.6], [-227.0, -43.45, 0.5, -2.0, -2.6], [-536.0, -32.4, 0.5, -2.0, -2.6], [-227.0, -32.4, 0.5, -2.0, -2.6], [-536.0, -21.35, 0.5, -2.0, -2.6], [-227.0, -21.35, 0.5, -2.0, -2.6], [-536.0, -10.3, 0.5, -2.0, -2.6], [-227.0, -10.3, 0.5, -2.0, -2.6], [-536.0, 0.75, 0.5, -2.0, -2.6], [-227.0, 0.75, 0.5, -2.0, -2.6], [-536.0, 11.8, 0.5, -2.0, -2.6], [-227.0, 11.8, 0.5, -2.0, -2.6], [-536.0, 22.85, 0.5, -2.0, -2.6], [-227.0, 22.85, 0.5, -2.0, -2.6], [-536.0, 33.9, 0.5, -2.0, -2.6], [-227.0, 33.9, 0.5, -2.0, -2.6], [-536.0, 44.95, 0.5, -2.0, -2.6], [-227.0, 44.95, 0.5, -2.0, -2.6], [-453.0, -194.0, 0.5, -2.0, -2.6], [-453.0, -144.0, 0.5, -2.0, -2.6], [-444.556, -194.0, 0.5, -2.0, -2.6], [-444.556, -144.0, 0.5, -2.0, -2.6], [-436.111, -194.0, 0.5, -2.0, -2.6], [-436.111, -144.0, 0.5, -2.0, -2.6], [-427.667, -194.0, 0.5, -2.0, -2.6], [-427.667, -144.0, 0.5, -2.0, -2.6], [-419.222, -194.0, 0.5, -2.0, -2.6], [-419.222, -144.0, 0.5, -2.0, -2.6], [-410.778, -194.0, 0.5, -2.0, -2.6], [-410.778, -144.0, 0.5, -2.0, -2.6], [-402.333, -194.0, 0.5, -2.0, -2.6], [-402.333, -144.0, 0.5, -2.0, -2.6], [-393.889, -194.0, 0.5, -2.0, -2.6], [-393.889, -144.0, 0.5, -2.0, -2.6], [-385.444, -194.0, 0.5, -2.0, -2.6], [-385.444, -144.0, 0.5, -2.0, -2.6], [-377.0, -194.0, 0.5, -2.0, -2.6], [-377.0, -144.0, 0.5, -2.0, -2.6], [-453.0, -185.667, 0.5, -2.0, -2.6], [-377.0, -185.667, 0.5, -2.0, -2.6], [-453.0, -177.333, 0.5, -2.0, -2.6], [-377.0, -177.333, 0.5, -2.0, -2.6], [-453.0, -169.0, 0.5, -2.0, -2.6], [-377.0, -169.0, 0.5, -2.0, -2.6], [-453.0, -160.667, 0.5, -2.0, -2.6], [-377.0, -160.667, 0.5, -2.0, -2.6], [-453.0, -152.333, 0.5, -2.0, -2.6], [-377.0, -152.333, 0.5, -2.0, -2.6], [-226.0, -62.0, 0.5, -2.0, -2.6], [-226.0, -39.0, 0.5, -2.0, -2.6], [-223.0, -62.0, 0.5, -2.0, -2.6], [-223.0, -39.0, 0.5, -2.0, -2.6], [-220.0, -62.0, 0.5, -2.0, -2.6], [-220.0, -39.0, 0.5, -2.0, -2.6], [-226.0, -58.714, 0.5, -2.0, -2.6], [-220.0, -58.714, 0.5, -2.0, -2.6], [-226.0, -55.429, 0.5, -2.0, -2.6], [-220.0, -55.429, 0.5, -2.0, -2.6], [-226.0, -52.143, 0.5, -2.0, -2.6], [-220.0, -52.143, 0.5, -2.0, -2.6], [-226.0, -48.857, 0.5, -2.0, -2.6], [-220.0, -48.857, 0.5, -2.0, -2.6], [-226.0, -45.571, 0.5, -2.0, -2.6], [-220.0, -45.571, 0.5, -2.0, -2.6], [-226.0, -42.286, 0.5, -2.0, -2.6], [-220.0, -42.286, 0.5, -2.0, -2.6], [-136.0, 55.0, -2.0, 1.0, -0.47], [-136.0, 87.0, -2.0, 1.0, -0.47], [-130.769, 55.0, -2.0, 1.0, -0.47], [-130.769, 87.0, -2.0, 1.0, -0.47], [-125.538, 55.0, -2.0, 1.0, -0.47], [-125.538, 87.0, -2.0, 1.0, -0.47], [-120.308, 55.0, -2.0, 1.0, -0.47], [-120.308, 87.0, -2.0, 1.0, -0.47], [-115.077, 55.0, -2.0, 1.0, -0.47], [-115.077, 87.0, -2.0, 1.0, -0.47], [-109.846, 55.0, -2.0, 1.0, -0.47], [-109.846, 87.0, -2.0, 1.0, -0.47], [-104.615, 55.0, -2.0, 1.0, -0.47], [-104.615, 87.0, -2.0, 1.0, -0.47], [-99.385, 55.0, -2.0, 1.0, -0.47], [-99.385, 87.0, -2.0, 1.0, -0.47], [-94.154, 55.0, -2.0, 1.0, -0.47], [-94.154, 87.0, -2.0, 1.0, -0.47], [-88.923, 55.0, -2.0, 1.0, -0.47], [-88.923, 87.0, -2.0, 1.0, -0.47], [-83.692, 55.0, -2.0, 1.0, -0.47], [-83.692, 87.0, -2.0, 1.0, -0.47], [-78.462, 55.0, -2.0, 1.0, -0.47], [-78.462, 87.0, -2.0, 1.0, -0.47], [-73.231, 55.0, -2.0, 1.0, -0.47], [-73.231, 87.0, -2.0, 1.0, -0.47], [-68.0, 55.0, -2.0, 1.0, -0.47], [-68.0, 87.0, -2.0, 1.0, -0.47], [-136.0, 60.333, -2.0, 1.0, -0.47], [-68.0, 60.333, -2.0, 1.0, -0.47], [-136.0, 65.667, -2.0, 1.0, -0.47], [-68.0, 65.667, -2.0, 1.0, -0.47], [-136.0, 71.0, -2.0, 1.0, -0.47], [-68.0, 71.0, -2.0, 1.0, -0.47], [-136.0, 76.333, -2.0, 1.0, -0.47], [-68.0, 76.333, -2.0, 1.0, -0.47], [-136.0, 81.667, -2.0, 1.0, -0.47], [-68.0, 81.667, -2.0, 1.0, -0.47], [-61.75, -78.0, -2.5, 1.2, -0.175], [-61.75, -49.0, -2.5, 1.2, -0.175], [-58.062, -78.0, -2.5, 1.2, -0.175], [-58.062, -49.0, -2.5, 1.2, -0.175], [-54.375, -78.0, -2.5, 1.2, -0.175], [-54.375, -49.0, -2.5, 1.2, -0.175], [-50.688, -78.0, -2.5, 1.2, -0.175], [-50.688, -49.0, -2.5, 1.2, -0.175], [-47.0, -78.0, -2.5, 1.2, -0.175], [-47.0, -49.0, -2.5, 1.2, -0.175], [-61.75, -74.778, -2.5, 1.2, -0.175], [-47.0, -74.778, -2.5, 1.2, -0.175], [-61.75, -71.556, -2.5, 1.2, -0.175], [-47.0, -71.556, -2.5, 1.2, -0.175], [-61.75, -68.333, -2.5, 1.2, -0.175], [-47.0, -68.333, -2.5, 1.2, -0.175], [-61.75, -65.111, -2.5, 1.2, -0.175], [-47.0, -65.111, -2.5, 1.2, -0.175], [-61.75, -61.889, -2.5, 1.2, -0.175], [-47.0, -61.889, -2.5, 1.2, -0.175], [-61.75, -58.667, -2.5, 1.2, -0.175], [-47.0, -58.667, -2.5, 1.2, -0.175], [-61.75, -55.444, -2.5, 1.2, -0.175], [-47.0, -55.444, -2.5, 1.2, -0.175], [-61.75, -52.222, -2.5, 1.2, -0.175], [-47.0, -52.222, -2.5, 1.2, -0.175], [-54.0, -93.0, -4.5, -6.1, -0.1], [-54.0, -85.0, -4.5, -6.1, -0.1], [-51.0, -93.0, -4.5, -6.1, -0.1], [-51.0, -85.0, -4.5, -6.1, -0.1], [-48.0, -93.0, -4.5, -6.1, -0.1], [-48.0, -85.0, -4.5, -6.1, -0.1], [-45.0, -85.0, -4.5, -6.1, -0.1], [-54.0, -89.0, -4.5, -6.1, -0.1], [-45.0, -89.0, -4.5, -6.1, -0.1], [-37.0, -163.0, 5.7, 3.1, 0.52], [-37.0, -101.0, 5.7, 3.1, 0.52], [-30.7, -163.0, 5.7, 3.1, 0.52], [-30.7, -101.0, 5.7, 3.1, 0.52], [-24.4, -163.0, 5.7, 3.1, 0.52], [-24.4, -101.0, 5.7, 3.1, 0.52], [-18.1, -163.0, 5.7, 3.1, 0.52], [-18.1, -101.0, 5.7, 3.1, 0.52], [-11.8, -163.0, 5.7, 3.1, 0.52], [-11.8, -101.0, 5.7, 3.1, 0.52], [-5.5, -163.0, 5.7, 3.1, 0.52], [-5.5, -101.0, 5.7, 3.1, 0.52], [0.8, -163.0, 5.7, 3.1, 0.52], [0.8, -101.0, 5.7, 3.1, 0.52], [7.1, -163.0, 5.7, 3.1, 0.52], [7.1, -101.0, 5.7, 3.1, 0.52], [13.4, -163.0, 5.7, 3.1, 0.52], [13.4, -101.0, 5.7, 3.1, 0.52], [19.7, -163.0, 5.7, 3.1, 0.52], [19.7, -101.0, 5.7, 3.1, 0.52], [26.0, -163.0, 5.7, 3.1, 0.52], [26.0, -101.0, 5.7, 3.1, 0.52], [-37.0, -156.8, 5.7, 3.1, 0.52], [26.0, -156.8, 5.7, 3.1, 0.52], [-37.0, -150.6, 5.7, 3.1, 0.52], [26.0, -150.6, 5.7, 3.1, 0.52], [-37.0, -144.4, 5.7, 3.1, 0.52], [26.0, -144.4, 5.7, 3.1, 0.52], [-37.0, -138.2, 5.7, 3.1, 0.52], [26.0, -138.2, 5.7, 3.1, 0.52], [-37.0, -132.0, 5.7, 3.1, 0.52], [26.0, -132.0, 5.7, 3.1, 0.52], [-37.0, -125.8, 5.7, 3.1, 0.52], [26.0, -125.8, 5.7, 3.1, 0.52], [-37.0, -119.6, 5.7, 3.1, 0.52], [26.0, -119.6, 5.7, 3.1, 0.52], [-37.0, -113.4, 5.7, 3.1, 0.52], [26.0, -113.4, 5.7, 3.1, 0.52], [-37.0, -107.2, 5.7, 3.1, 0.52], [26.0, -107.2, 5.7, 3.1, 0.52], [55.0, -201.0, -16.92841, 9.68641, 0.55], [55.0, -116.0, -3.38636, 8.60073, 0.55], [62.286, -201.0, -17.02147, 8.52562, 0.55], [62.286, -116.0, -3.47943, 7.43994, 0.55], [69.571, -201.0, -17.11452, 7.36498, 0.55], [69.571, -116.0, -3.57247, 6.2793, 0.55], [76.857, -201.0, -17.20758, 6.20419, 0.55], [76.857, -116.0, -3.66554, 5.11851, 0.55], [84.143, -201.0, -17.30065, 5.0434, 0.55], [84.143, -116.0, -3.7586, 3.95772, 0.55], [91.429, -201.0, -17.39371, 3.88261, 0.55], [91.429, -116.0, -3.85166, 2.79693, 0.55], [98.714, -201.0, -17.48676, 2.72197, 0.55], [98.714, -116.0, -3.94471, 1.63629, 0.55], [106.0, -201.0, -17.57982, 1.56118, 0.55], [106.0, -116.0, -4.03777, 0.4755, 0.55], [55.0, -193.917, -15.79996, 9.59594, 0.55], [106.0, -193.917, -16.45137, 1.47071, 0.55], [55.0, -186.833, -14.67135, 9.50546, 0.55], [106.0, -186.833, -15.32276, 1.38023, 0.55], [55.0, -179.75, -13.5429, 9.41499, 0.55], [106.0, -179.75, -14.19431, 1.28976, 0.55], [55.0, -172.667, -12.41445, 9.32452, 0.55], [106.0, -172.667, -13.06586, 1.19929, 0.55], [55.0, -165.583, -11.28584, 9.23404, 0.55], [106.0, -165.583, -11.93725, 1.10881, 0.55], [55.0, -158.5, -10.15739, 9.14357, 0.55], [106.0, -158.5, -10.8088, 1.01834, 0.55], [55.0, -151.417, -9.02894, 9.0531, 0.55], [106.0, -151.417, -9.68035, 0.92787, 0.55], [55.0, -144.333, -7.90033, 8.96262, 0.55], [106.0, -144.333, -8.55173, 0.83739, 0.55], [55.0, -137.25, -6.77188, 8.87215, 0.55], [106.0, -137.25, -7.42328, 0.74692, 0.55], [55.0, -130.167, -5.64342, 8.78168, 0.55], [106.0, -130.167, -6.29483, 0.65645, 0.55], [55.0, -123.083, -4.51481, 8.6912, 0.55], [106.0, -123.083, -5.16622, 0.56597, 0.55], [55.0, -91.0, 0.0, 1.0, 0.55], [55.0, 139.0, 0.0, 1.0, 0.55], [69.333, -91.0, 0.0, 1.0, 0.55], [69.333, 139.0, 0.0, 1.0, 0.55], [83.667, -91.0, 0.0, 1.0, 0.55], [83.667, 139.0, 0.0, 1.0, 0.55], [98.0, -91.0, 0.0, 1.0, 0.55], [98.0, 139.0, 0.0, 1.0, 0.55], [55.0, -78.895, 0.0, 1.0, 0.55], [98.0, -78.895, 0.0, 1.0, 0.55], [55.0, -66.789, 0.0, 1.0, 0.55], [98.0, -66.789, 0.0, 1.0, 0.55], [55.0, -54.684, 0.0, 1.0, 0.55], [98.0, -54.684, 0.0, 1.0, 0.55], [55.0, -42.579, 0.0, 1.0, 0.55], [98.0, -42.579, 0.0, 1.0, 0.55], [55.0, -30.474, 0.0, 1.0, 0.55], [98.0, -30.474, 0.0, 1.0, 0.55], [55.0, -18.368, 0.0, 1.0, 0.55], [98.0, -18.368, 0.0, 1.0, 0.55], [55.0, -6.263, 0.0, 1.0, 0.55], [98.0, -6.263, 0.0, 1.0, 0.55], [55.0, 5.842, 0.0, 1.0, 0.55], [98.0, 5.842, 0.0, 1.0, 0.55], [55.0, 17.947, 0.0, 1.0, 0.55], [98.0, 17.947, 0.0, 1.0, 0.55], [55.0, 30.053, 0.0, 1.0, 0.55], [98.0, 30.053, 0.0, 1.0, 0.55], [55.0, 42.158, 0.0, 1.0, 0.55], [98.0, 42.158, 0.0, 1.0, 0.55], [55.0, 54.263, 0.0, 1.0, 0.55], [98.0, 54.263, 0.0, 1.0, 0.55], [55.0, 66.368, 0.0, 1.0, 0.55], [98.0, 66.368, 0.0, 1.0, 0.55], [55.0, 78.474, 0.0, 1.0, 0.55], [98.0, 78.474, 0.0, 1.0, 0.55], [55.0, 90.579, 0.0, 1.0, 0.55], [98.0, 90.579, 0.0, 1.0, 0.55], [55.0, 102.684, 0.0, 1.0, 0.55], [98.0, 102.684, 0.0, 1.0, 0.55], [55.0, 114.789, 0.0, 1.0, 0.55], [98.0, 114.789, 0.0, 1.0, 0.55], [55.0, 126.895, 0.0, 1.0, 0.55], [98.0, 126.895, 0.0, 1.0, 0.55], [-24.0, -91.0, 0.0, 0.0, -0.5], [-24.0, 91.0, 0.0, 0.0, -0.5], [-12.0, -91.0, 0.0, 0.0, -0.175], [-12.0, 91.0, 0.0, 0.0, -0.175], [12.0, -91.0, 0.0, 0.0, -0.175], [12.0, 91.0, 0.0, 0.0, -0.175], [24.0, -91.0, 0.0, 0.0, -0.5], [24.0, 91.0, 0.0, 0.0, -0.5], [-24.0, -80.889, 0.0, 0.0, -0.175], [24.0, -80.889, 0.0, 0.0, -0.175], [-24.0, -70.778, 0.0, 0.0, -0.175], [24.0, -70.778, 0.0, 0.0, -0.175], [-24.0, -60.667, 0.0, 0.0, -0.175], [24.0, -60.667, 0.0, 0.0, -0.175], [-24.0, -50.556, 0.0, 0.0, -0.175], [24.0, -50.556, 0.0, 0.0, -0.175], [-24.0, -40.444, 0.0, 0.0, -0.175], [24.0, -40.444, 0.0, 0.0, -0.175], [-24.0, -30.333, 0.0, 0.0, -0.175], [24.0, -30.333, 0.0, 0.0, -0.175], [-24.0, -20.222, 0.0, 0.0, -0.175], [24.0, -20.222, 0.0, 0.0, -0.175], [-24.0, -10.111, 0.0, 0.0, -0.175], [24.0, -10.111, 0.0, 0.0, -0.175], [-24.0, 0.0, 0.0, 0.0, -0.175], [24.0, 0.0, 0.0, 0.0, -0.175], [-24.0, 10.111, 0.0, 0.0, -0.175], [24.0, 10.111, 0.0, 0.0, -0.175], [-24.0, 20.222, 0.0, 0.0, -0.175], [24.0, 20.222, 0.0, 0.0, -0.175], [-24.0, 30.333, 0.0, 0.0, -0.175], [24.0, 30.333, 0.0, 0.0, -0.175], [-24.0, 40.444, 0.0, 0.0, -0.175], [24.0, 40.444, 0.0, 0.0, -0.175], [-24.0, 50.556, 0.0, 0.0, -0.175], [24.0, 50.556, 0.0, 0.0, -0.175], [-24.0, 60.667, 0.0, 0.0, -0.175], [24.0, 60.667, 0.0, 0.0, -0.175], [-24.0, 70.778, 0.0, 0.0, -0.175], [24.0, 70.778, 0.0, 0.0, -0.175], [-24.0, 80.889, 0.0, 0.0, -0.175], [24.0, 80.889, 0.0, 0.0, -0.175], [-48.0, -153.0, 2.0, 2.0, 0.52], [-48.0, -123.0, 2.0, 2.0, 0.52], [-41.0, -153.0, 2.0, 2.0, 0.52], [-41.0, -123.0, 2.0, 2.0, 0.52], [-34.0, -153.0, 5.7, 3.1, 0.52], [-34.0, -123.0, 5.7, 3.1, 0.52], [-48.0, -148.0, 2.0, 2.0, 0.52], [-34.0, -148.0, 5.7, 3.1, 0.52], [-48.0, -143.0, 2.0, 2.0, 0.52], [-34.0, -143.0, 5.7, 3.1, 0.52], [-48.0, -138.0, 2.0, 2.0, 0.52], [-34.0, -138.0, 5.7, 3.1, 0.52], [-48.0, -133.0, 2.0, 2.0, 0.52], [-34.0, -133.0, 5.7, 3.1, 0.52], [-48.0, -128.0, 2.0, 2.0, 0.52], [-34.0, -128.0, 5.7, 3.1, 0.52], [-201.0, -232.0, -1.0, 1.0, -1.85], [-201.0, -176.0, -1.0, 1.0, -1.85], [-185.625, -232.0, -1.0, 1.0, -1.85], [-185.625, -176.0, -1.0, 1.0, -1.85], [-170.25, -232.0, -1.0, 1.0, -1.85], [-170.25, -176.0, -1.0, 1.0, -1.85], [-154.875, -232.0, -1.0, 1.0, -1.85], [-154.875, -176.0, -1.0, 1.0, -1.85], [-139.5, -232.0, -1.0, 1.0, -1.85], [-139.5, -176.0, -1.0, 1.0, -1.85], [-124.125, -232.0, -1.0, 1.0, -1.85], [-124.125, -176.0, -1.0, 1.0, -1.85], [-108.75, -232.0, -1.0, 1.0, -1.85], [-108.75, -176.0, -1.0, 1.0, -1.85], [-93.375, -232.0, -1.0, 1.0, -1.85], [-93.375, -176.0, -1.0, 1.0, -1.85], [-78.0, -232.0, -1.0, 1.0, -1.85], [-78.0, -176.0, -1.0, 1.0, -1.85], [-201.0, -218.0, -1.0, 1.0, -1.85], [-78.0, -218.0, -1.0, 1.0, -1.85], [-201.0, -204.0, -1.0, 1.0, -1.85], [-78.0, -204.0, -1.0, 1.0, -1.85], [-201.0, -190.0, -1.0, 1.0, -1.85], [-78.0, -190.0, -1.0, 1.0, -1.85], [46.65, -46.8, 0.0, 0.0, -0.175], [46.65, 46.8, 0.0, 0.0, -0.175], [46.1752, -53.439, 0.0, 0.0, -0.175], [46.1752, 53.439, 0.0, 0.0, -0.175], [44.7603, -59.9428, 0.0, 0.0, -0.175], [44.7603, 59.9428, 0.0, 0.0, -0.175], [42.4343, -66.1791, 0.0, 0.0, -0.175], [42.4343, 66.1791, 0.0, 0.0, -0.175], [39.2445, -72.0209, 0.0, 0.0, -0.175], [39.2445, 72.0209, 0.0, 0.0, -0.175], [35.2557, -77.3493, 0.0, 0.0, -0.175], [35.2557, 77.3493, 0.0, 0.0, -0.175], [30.5493, -82.0557, 0.0, 0.0, -0.175], [30.5493, 82.0557, 0.0, 0.0, -0.175], [25.2209, -86.0445, 0.0, 0.0, -0.175], [25.2209, 86.0445, 0.0, 0.0, -0.175], [19.3791, -89.2343, 0.0, 0.0, -0.175], [19.3791, 89.2343, 0.0, 0.0, -0.175], [13.1428, -91.5603, 0.0, 0.0, -0.175], [13.1428, 91.5603, 0.0, 0.0, -0.175], [6.639, -92.9752, 0.0, 0.0, -0.175], [6.639, 92.9752, 0.0, 0.0, -0.175], [0.0, -93.45, 0.0, 0.0, -0.175], [0.0, 93.45, 0.0, 0.0, -0.175], [-6.639, -92.9752, 0.0, 0.0, -0.175], [-6.639, 92.9752, 0.0, 0.0, -0.175], [-13.1428, -91.5603, 0.0, 0.0, -0.175], [-13.1428, 91.5603, 0.0, 0.0, -0.175], [-19.3791, -89.2343, 0.0, 0.0, -0.175], [-19.3791, 89.2343, 0.0, 0.0, -0.175], [-25.2209, -86.0445, 0.0, 0.0, -0.175], [-25.2209, 86.0445, 0.0, 0.0, -0.175], [-30.5493, -82.0557, 0.0, 0.0, -0.175], [-30.5493, 82.0557, 0.0, 0.0, -0.175], [-35.2557, -77.3493, 0.0, 0.0, -0.175], [-35.2557, 77.3493, 0.0, 0.0, -0.175], [-39.2445, -72.0209, 0.0, 0.0, -0.175], [-39.2445, 72.0209, 0.0, 0.0, -0.175], [-42.4343, -66.1791, 0.0, 0.0, -0.175], [-42.4343, 66.1791, 0.0, 0.0, -0.175], [-44.7603, -59.9428, 0.0, 0.0, -0.175], [-44.7603, 59.9428, 0.0, 0.0, -0.175], [-46.1752, -53.439, 0.0, 0.0, -0.175], [-46.1752, 53.439, 0.0, 0.0, -0.175], [-46.65, -46.8, 0.0, 0.0, -0.175], [-46.65, 46.8, 0.0, 0.0, -0.175], [-374.0, -189.0, 0.5, -2.0, -2.6], [-374.0, -167.0, 0.5, -2.0, -2.6], [-367.0, -189.0, 0.5, -2.0, -2.6], [-367.0, -167.0, 0.5, -2.0, -2.6], [-360.0, -189.0, 0.5, -2.0, -2.6], [-360.0, -167.0, 0.5, -2.0, -2.6], [-353.0, -189.0, 0.5, -2.0, -2.6], [-353.0, -167.0, 0.5, -2.0, -2.6], [-346.0, -189.0, 0.5, -2.0, -2.6], [-346.0, -167.0, 0.5, -2.0, -2.6], [-374.0, -181.667, 0.5, -2.0, -2.6], [-346.0, -181.667, 0.5, -2.0, -2.6], [-374.0, -174.333, 0.5, -2.0, -2.6], [-346.0, -174.333, 0.5, -2.0, -2.6], [-224.0, -57.0, 0.5, -2.0, -2.6], [-224.0, 53.0, 0.5, -2.0, -2.6], [-220.0, -57.0, 0.5, -2.0, -2.6], [-224.0, -52.0, 0.5, -2.0, -2.6], [-220.0, -52.0, 0.5, -2.0, -2.6], [-224.0, -47.0, 0.5, -2.0, -2.6], [-220.0, -47.0, 0.5, -2.0, -2.6], [-224.0, -42.0, 0.5, -2.0, -2.6], [-220.0, -42.0, 0.5, -2.0, -2.6], [-224.0, -37.0, 0.5, -2.0, -2.6], [-220.0, -37.0, 0.5, -2.0, -2.6], [-224.0, -32.0, 0.5, -2.0, -2.6], [-220.0, -32.0, 0.5, -2.0, -2.6], [-224.0, -27.0, 0.5, -2.0, -2.6], [-220.0, -27.0, 0.5, -2.0, -2.6], [-224.0, -22.0, 0.5, -2.0, -2.6], [-220.0, -22.0, 0.5, -2.0, -2.6], [-224.0, -17.0, 0.5, -2.0, -2.6], [-220.0, -17.0, 0.5, -2.0, -2.6], [-224.0, -12.0, 0.5, -2.0, -2.6], [-220.0, -12.0, 0.5, -2.0, -2.6], [-224.0, -7.0, 0.5, -2.0, -2.6], [-220.0, -7.0, 0.5, -2.0, -2.6], [-224.0, -2.0, 0.5, -2.0, -2.6], [-220.0, -2.0, 0.5, -2.0, -2.6], [-224.0, 3.0, 0.5, -2.0, -2.6], [-220.0, 3.0, 0.5, -2.0, -2.6], [-224.0, 8.0, 0.5, -2.0, -2.6], [-220.0, 8.0, 0.5, -2.0, -2.6], [-224.0, 13.0, 0.5, -2.0, -2.6], [-220.0, 13.0, 0.5, -2.0, -2.6], [-224.0, 18.0, 0.5, -2.0, -2.6], [-220.0, 18.0, 0.5, -2.0, -2.6], [-224.0, 23.0, 0.5, -2.0, -2.6], [-220.0, 23.0, 0.5, -2.0, -2.6], [-224.0, 28.0, 0.5, -2.0, -2.6], [-220.0, 28.0, 0.5, -2.0, -2.6], [-224.0, 33.0, 0.5, -2.0, -2.6], [-220.0, 33.0, 0.5, -2.0, -2.6], [-224.0, 38.0, 0.5, -2.0, -2.6], [-220.0, 38.0, 0.5, -2.0, -2.6], [-224.0, 43.0, 0.5, -2.0, -2.6], [-220.0, 43.0, 0.5, -2.0, -2.6], [-224.0, 48.0, 0.5, -2.0, -2.6], [-220.0, 48.0, 0.5, -2.0, -2.6], [-220.0, 53.0, 0.5, -2.0, -2.6], [27.0, 78.0, 0.0, 0.0, -0.175], [27.0, 120.0, 0.0, 1.0, 0.55], [34.333, 78.0, 0.0, 0.0, -0.175], [34.333, 120.0, 0.0, 1.0, 0.55], [41.667, 78.0, 0.0, 1.0, 0.55], [41.667, 120.0, 0.0, 1.0, 0.55], [49.0, 78.0, 0.0, 1.0, 0.55], [49.0, 120.0, 0.0, 1.0, 0.55], [27.0, 84.0, 0.0, 0.0, -0.175], [49.0, 84.0, 0.0, 1.0, 0.55], [27.0, 90.0, 0.0, 1.0, 0.55], [49.0, 90.0, 0.0, 1.0, 0.55], [27.0, 96.0, 0.0, 1.0, 0.55], [49.0, 96.0, 0.0, 1.0, 0.55], [27.0, 102.0, 0.0, 1.0, 0.55], [49.0, 102.0, 0.0, 1.0, 0.55], [27.0, 108.0, 0.0, 1.0, 0.55], [49.0, 108.0, 0.0, 1.0, 0.55], [27.0, 114.0, 0.0, 1.0, 0.55], [49.0, 114.0, 0.0, 1.0, 0.55], [-216.0, -63.0, -1.0, -3.0, -0.975], [-216.0, 49.0, -1.0, -3.0, -0.975], [-213.0, -63.0, -1.0, -3.0, -0.975], [-216.0, -59.0, -1.0, -3.0, -0.975], [-213.0, -59.0, -1.0, -3.0, -0.975], [-216.0, -55.0, -1.0, -3.0, -0.975], [-213.0, -55.0, -1.0, -3.0, -0.975], [-216.0, -51.0, -1.0, -3.0, -0.975], [-213.0, -51.0, -1.0, -3.0, -0.975], [-216.0, -47.0, -1.0, -3.0, -0.975], [-213.0, -47.0, -1.0, -3.0, -0.975], [-216.0, -43.0, -1.0, -3.0, -0.975], [-213.0, -43.0, -1.0, -3.0, -0.975], [-216.0, -39.0, -1.0, -3.0, -0.975], [-213.0, -39.0, -1.0, -3.0, -0.975], [-216.0, -35.0, -1.0, -3.0, -0.975], [-213.0, -35.0, -1.0, -3.0, -0.975], [-216.0, -31.0, -1.0, -3.0, -0.975], [-213.0, -31.0, -1.0, -3.0, -0.975], [-216.0, -27.0, -1.0, -3.0, -0.975], [-213.0, -27.0, -1.0, -3.0, -0.975], [-216.0, -23.0, -1.0, -3.0, -0.975], [-213.0, -23.0, -1.0, -3.0, -0.975], [-216.0, -19.0, -1.0, -3.0, -0.975], [-213.0, -19.0, -1.0, -3.0, -0.975], [-216.0, -15.0, -1.0, -3.0, -0.975], [-213.0, -15.0, -1.0, -3.0, -0.975], [-216.0, -11.0, -1.0, -3.0, -0.975], [-213.0, -11.0, -1.0, -3.0, -0.975], [-216.0, -7.0, -1.0, -3.0, -0.975], [-213.0, -7.0, -1.0, -3.0, -0.975], [-216.0, -3.0, -1.0, -3.0, -0.975], [-213.0, -3.0, -1.0, -3.0, -0.975], [-216.0, 1.0, -1.0, -3.0, -0.975], [-213.0, 1.0, -1.0, -3.0, -0.975], [-216.0, 5.0, -1.0, -3.0, -0.975], [-213.0, 5.0, -1.0, -3.0, -0.975], [-216.0, 9.0, -1.0, -3.0, -0.975], [-213.0, 9.0, -1.0, -3.0, -0.975], [-216.0, 13.0, -1.0, -3.0, -0.975], [-213.0, 13.0, -1.0, -3.0, -0.975], [-216.0, 17.0, -1.0, -3.0, -0.975], [-213.0, 17.0, -1.0, -3.0, -0.975], [-216.0, 21.0, -1.0, -3.0, -0.975], [-213.0, 21.0, -1.0, -3.0, -0.975], [-216.0, 25.0, -1.0, -3.0, -0.975], [-213.0, 25.0, -1.0, -3.0, -0.975], [-216.0, 29.0, -1.0, -3.0, -0.975], [-213.0, 29.0, -1.0, -3.0, -0.975], [-216.0, 33.0, -1.0, -3.0, -0.975], [-213.0, 33.0, -1.0, -3.0, -0.975], [-216.0, 37.0, -1.0, -3.0, -0.975], [-213.0, 37.0, -1.0, -3.0, -0.975], [-216.0, 41.0, -1.0, -3.0, -0.975], [-213.0, 41.0, -1.0, -3.0, -0.975], [-216.0, 45.0, -1.0, -3.0, -0.975], [-213.0, 45.0, -1.0, -3.0, -0.975], [-213.0, 49.0, -1.0, -3.0, -0.975], [-48.5, -12.0, 0.0, 0.0, -0.175], [-48.5, 12.0, 0.0, 0.0, -0.175], [-45.0, -12.0, 0.0, 0.0, -0.175], [-45.0, 12.0, 0.0, 0.0, -0.175], [-48.5, -9.0, 0.0, 0.0, -0.175], [-45.0, -9.0, 0.0, 0.0, -0.175], [-48.5, -6.0, 0.0, 0.0, -0.175], [-45.0, -6.0, 0.0, 0.0, -0.175], [-48.5, -3.0, 0.0, 0.0, -0.175], [-45.0, -3.0, 0.0, 0.0, -0.175], [-48.5, 0.0, 0.0, 0.0, -0.175], [-45.0, 0.0, 0.0, 0.0, -0.175], [-48.5, 3.0, 0.0, 0.0, -0.175], [-45.0, 3.0, 0.0, 0.0, -0.175], [-48.5, 6.0, 0.0, 0.0, -0.175], [-45.0, 6.0, 0.0, 0.0, -0.175], [-48.5, 9.0, 0.0, 0.0, -0.175], [-45.0, 9.0, 0.0, 0.0, -0.175], [-58.0, -24.0, -2.5, 1.2, -0.575], [-58.0, 22.0, -2.5, 1.2, -0.575], [-53.0, -24.0, -2.5, 1.2, -0.575], [-53.0, 22.0, -2.5, 1.2, -0.575], [-58.0, -19.818, -2.5, 1.2, -0.575], [-53.0, -19.818, -2.5, 1.2, -0.575], [-58.0, -15.636, -2.5, 1.2, -0.575], [-53.0, -15.636, -2.5, 1.2, -0.575], [-58.0, -11.455, -2.5, 1.2, -0.575], [-53.0, -11.455, -2.5, 1.2, -0.575], [-58.0, -7.273, -2.5, 1.2, -0.575], [-53.0, -7.273, -2.5, 1.2, -0.575], [-58.0, -3.091, -2.5, 1.2, -0.575], [-53.0, -3.091, -2.5, 1.2, -0.575], [-58.0, 1.091, -2.5, 1.2, -0.575], [-53.0, 1.091, -2.5, 1.2, -0.575], [-58.0, 5.273, -2.5, 1.2, -0.575], [-53.0, 5.273, -2.5, 1.2, -0.575], [-58.0, 9.455, -2.5, 1.2, -0.575], [-53.0, 9.455, -2.5, 1.2, -0.575], [-58.0, 13.636, -2.5, 1.2, -0.575], [-53.0, 13.636, -2.5, 1.2, -0.575], [-58.0, 17.818, -2.5, 1.2, -0.575], [-53.0, 17.818, -2.5, 1.2, -0.575], [46.0, -42.0, 0.0, 0.0, -0.175], [46.0, 40.0, 0.0, 0.0, -0.175], [50.0, -42.0, 0.0, 0.0, -0.175], [46.0, -36.875, 0.0, 0.0, -0.175], [50.0, -36.875, 0.0, 0.0, -0.175], [46.0, -31.75, 0.0, 0.0, -0.175], [50.0, -31.75, 0.0, 0.0, -0.175], [46.0, -26.625, 0.0, 0.0, -0.175], [50.0, -26.625, 0.0, 0.0, -0.175], [46.0, -21.5, 0.0, 0.0, -0.175], [50.0, -21.5, 0.0, 0.0, -0.175], [46.0, -16.375, 0.0, 0.0, -0.175], [50.0, -16.375, 0.0, 0.0, -0.175], [46.0, -11.25, 0.0, 0.0, -0.175], [50.0, -11.25, 0.0, 0.0, -0.175], [46.0, -6.125, 0.0, 0.0, -0.175], [50.0, -6.125, 0.0, 0.0, -0.175], [46.0, -1.0, 0.0, 0.0, -0.175], [50.0, -1.0, 0.0, 0.0, -0.175], [46.0, 4.125, 0.0, 0.0, -0.175], [50.0, 4.125, 0.0, 0.0, -0.175], [46.0, 9.25, 0.0, 0.0, -0.175], [50.0, 9.25, 0.0, 0.0, -0.175], [46.0, 14.375, 0.0, 0.0, -0.175], [50.0, 14.375, 0.0, 0.0, -0.175], [46.0, 19.5, 0.0, 0.0, -0.175], [50.0, 19.5, 0.0, 0.0, -0.175], [46.0, 24.625, 0.0, 0.0, -0.175], [50.0, 24.625, 0.0, 0.0, -0.175], [46.0, 29.75, 0.0, 0.0, -0.175], [50.0, 29.75, 0.0, 0.0, -0.175], [46.0, 34.875, 0.0, 0.0, -0.175], [50.0, 34.875, 0.0, 0.0, -0.175], [50.0, 40.0, 0.0, 0.0, -0.175], [-111.0, -146.0, -0.6, -0.3, -0.775], [-111.0, -70.0, -0.6, -0.3, -0.775], [-110.0, -146.0, -0.6, -0.3, -0.775], [-111.0, -142.0, -0.6, -0.3, -0.775], [-110.0, -142.0, -0.6, -0.3, -0.775], [-111.0, -138.0, -0.6, -0.3, -0.775], [-110.0, -138.0, -0.6, -0.3, -0.775], [-111.0, -134.0, -0.6, -0.3, -0.775], [-110.0, -134.0, -0.6, -0.3, -0.775], [-111.0, -130.0, -0.6, -0.3, -0.775], [-110.0, -130.0, -0.6, -0.3, -0.775], [-111.0, -126.0, -0.6, -0.3, -0.775], [-110.0, -126.0, -0.6, -0.3, -0.775], [-111.0, -122.0, -0.6, -0.3, -0.775], [-110.0, -122.0, -0.6, -0.3, -0.775], [-111.0, -118.0, -0.6, -0.3, -0.775], [-110.0, -118.0, -0.6, -0.3, -0.775], [-111.0, -114.0, -0.6, -0.3, -0.775], [-110.0, -114.0, -0.6, -0.3, -0.775], [-111.0, -110.0, -0.6, -0.3, -0.775], [-110.0, -110.0, -0.6, -0.3, -0.775], [-111.0, -106.0, -0.6, -0.3, -0.775], [-110.0, -106.0, -0.6, -0.3, -0.775], [-111.0, -102.0, -0.6, -0.3, -0.775], [-110.0, -102.0, -0.6, -0.3, -0.775], [-111.0, -98.0, -0.6, -0.3, -0.775], [-110.0, -98.0, -0.6, -0.3, -0.775], [-111.0, -94.0, -0.6, -0.3, -0.775], [-110.0, -94.0, -0.6, -0.3, -0.775], [-111.0, -90.0, -0.6, -0.3, -0.775], [-110.0, -90.0, -0.6, -0.3, -0.775], [-111.0, -86.0, -0.6, -0.3, -0.775], [-110.0, -86.0, -0.6, -0.3, -0.775], [-111.0, -82.0, -0.6, -0.3, -0.775], [-110.0, -82.0, -0.6, -0.3, -0.775], [-111.0, -78.0, -0.6, -0.3, -0.775], [-110.0, -78.0, -0.6, -0.3, -0.775], [-111.0, -74.0, -0.6, -0.3, -0.775], [-110.0, -74.0, -0.6, -0.3, -0.775], [-110.0, -70.0, -0.6, -0.3, -0.775], [51.0, -181.0, -13.69096, 10.06823, 0.55], [51.0, -123.0, -4.4505, 9.32741, 0.55], [56.0, -181.0, -13.75482, 9.27164, 0.55], [56.0, -123.0, -4.51436, 8.53082, 0.55], [51.0, -175.727, -12.85087, 10.00088, 0.55], [56.0, -175.727, -12.91473, 9.20429, 0.55], [51.0, -170.455, -12.01095, 9.93354, 0.55], [56.0, -170.455, -12.07481, 9.13695, 0.55], [51.0, -165.182, -11.17086, 9.86619, 0.55], [56.0, -165.182, -11.23472, 9.0696, 0.55], [51.0, -159.909, -10.33078, 9.79884, 0.55], [56.0, -159.909, -10.39464, 9.00225, 0.55], [51.0, -154.636, -9.49069, 9.73149, 0.55], [56.0, -154.636, -9.55455, 8.9349, 0.55], [51.0, -149.364, -8.65077, 9.66415, 0.55], [56.0, -149.364, -8.71463, 8.86756, 0.55], [51.0, -144.091, -7.81068, 9.5968, 0.55], [56.0, -144.091, -7.87454, 8.80021, 0.55], [51.0, -138.818, -6.9706, 9.52945, 0.55], [56.0, -138.818, -7.03446, 8.73286, 0.55], [51.0, -133.545, -6.13051, 9.4621, 0.55], [56.0, -133.545, -6.19437, 8.66551, 0.55], [51.0, -128.273, -5.29059, 9.39476, 0.55], [56.0, -128.273, -5.35445, 8.59817, 0.55], [-39.0, -164.0, 5.7, 3.1, 0.52], [-39.0, -120.0, 5.7, 3.1, 0.52], [-32.5, -164.0, 5.7, 3.1, 0.52], [-32.5, -120.0, 5.7, 3.1, 0.52], [-26.0, -164.0, 5.7, 3.1, 0.52], [-26.0, -120.0, 5.7, 3.1, 0.52], [-39.0, -158.5, 5.7, 3.1, 0.52], [-26.0, -158.5, 5.7, 3.1, 0.52], [-39.0, -153.0, 5.7, 3.1, 0.52], [-26.0, -153.0, 5.7, 3.1, 0.52], [-39.0, -147.5, 5.7, 3.1, 0.52], [-26.0, -147.5, 5.7, 3.1, 0.52], [-39.0, -142.0, 5.7, 3.1, 0.52], [-26.0, -142.0, 5.7, 3.1, 0.52], [-39.0, -136.5, 5.7, 3.1, 0.52], [-26.0, -136.5, 5.7, 3.1, 0.52], [-39.0, -131.0, 5.7, 3.1, 0.52], [-26.0, -131.0, 5.7, 3.1, 0.52], [-39.0, -125.5, 5.7, 3.1, 0.52], [-26.0, -125.5, 5.7, 3.1, 0.52], [0.04099, -102.69761, 5.7, 3.1, 0.52], [1.45009, -98.95402, 5.7, 3.1, 0.52], [6.03073, -104.95217, 5.7, 3.1, 0.52], [7.43983, -101.20858, 5.7, 3.1, 0.52], [8.84892, -97.46499, 5.7, 3.1, 0.52], [10.33586, -106.57263, 5.7, 3.1, 0.52], [11.74495, -102.82904, 5.7, 3.1, 0.52], [13.15405, -99.08545, 5.7, 3.1, 0.52], [14.64098, -108.19309, 5.7, 3.1, 0.52], [16.05008, -104.4495, 5.7, 3.1, 0.52], [17.45917, -100.70591, 5.7, 3.1, 0.52], [20.63072, -110.44764, 5.7, 3.1, 0.52], [22.03982, -106.70406, 5.7, 3.1, 0.52], [23.44891, -102.96047, 5.7, 3.1, 0.52], [35.0, 82.0, 0.0, 1.0, 0.55], [35.0, 85.0, 0.0, 1.0, 0.55], [40.0, 82.0, 0.0, 1.0, 0.55], [40.0, 85.0, 0.0, 1.0, 0.55], [49.0, 82.0, 0.0, 1.0, 0.55], [49.0, 85.0, 0.0, 1.0, 0.55], [-484.0, -25.5, 0.5, -2.0, -2.6], [-484.0, -35.5, 0.5, -2.0, -2.6], [-484.0, -44.3, 0.5, -2.0, -2.6], [-479.0, -24.40244, 0.5, -2.0, -2.6], [-479.0, -34.40244, 0.5, -2.0, -2.6], [-479.0, -43.20244, 0.5, -2.0, -2.6], [-474.0, -23.30488, 0.5, -2.0, -2.6], [-474.0, -33.30488, 0.5, -2.0, -2.6], [-474.0, -42.10488, 0.5, -2.0, -2.6], [-469.0, -22.20732, 0.5, -2.0, -2.6], [-469.0, -32.20732, 0.5, -2.0, -2.6], [-469.0, -41.00732, 0.5, -2.0, -2.6], [-464.0, -21.10976, 0.5, -2.0, -2.6], [-464.0, -31.10976, 0.5, -2.0, -2.6], [-464.0, -39.90976, 0.5, -2.0, -2.6], [-459.0, -20.0122, 0.5, -2.0, -2.6], [-459.0, -30.0122, 0.5, -2.0, -2.6], [-459.0, -38.8122, 0.5, -2.0, -2.6], [-454.0, -18.91463, 0.5, -2.0, -2.6], [-454.0, -28.91463, 0.5, -2.0, -2.6], [-454.0, -37.71463, 0.5, -2.0, -2.6], [-449.0, -17.81707, 0.5, -2.0, -2.6], [-449.0, -27.81707, 0.5, -2.0, -2.6], [-449.0, -36.61707, 0.5, -2.0, -2.6], [-444.0, -16.71951, 0.5, -2.0, -2.6], [-444.0, -26.71951, 0.5, -2.0, -2.6], [-444.0, -35.51951, 0.5, -2.0, -2.6], [-443.0, -16.5, 0.5, -2.0, -2.6], [-443.0, -26.5, 0.5, -2.0, -2.6], [-443.0, -35.3, 0.5, -2.0, -2.6], [-439.0, -16.40244, 0.5, -2.0, -2.6], [-439.0, -26.40244, 0.5, -2.0, -2.6], [-439.0, -35.20244, 0.5, -2.0, -2.6], [-434.0, -16.28049, 0.5, -2.0, -2.6], [-434.0, -26.28049, 0.5, -2.0, -2.6], [-434.0, -35.08049, 0.5, -2.0, -2.6], [-429.0, -16.15854, 0.5, -2.0, -2.6], [-429.0, -26.15854, 0.5, -2.0, -2.6], [-429.0, -34.95854, 0.5, -2.0, -2.6], [-424.0, -16.03659, 0.5, -2.0, -2.6], [-424.0, -26.03659, 0.5, -2.0, -2.6], [-424.0, -34.83659, 0.5, -2.0, -2.6], [-419.0, -15.91463, 0.5, -2.0, -2.6], [-419.0, -25.91463, 0.5, -2.0, -2.6], [-419.0, -34.71463, 0.5, -2.0, -2.6], [-414.0, -15.79268, 0.5, -2.0, -2.6], [-414.0, -25.79268, 0.5, -2.0, -2.6], [-414.0, -34.59268, 0.5, -2.0, -2.6], [-409.0, -15.67073, 0.5, -2.0, -2.6], [-409.0, -25.67073, 0.5, -2.0, -2.6], [-409.0, -34.47073, 0.5, -2.0, -2.6], [-404.0, -15.54878, 0.5, -2.0, -2.6], [-404.0, -25.54878, 0.5, -2.0, -2.6], [-404.0, -34.34878, 0.5, -2.0, -2.6], [-402.0, -15.5, 0.5, -2.0, -2.6], [-402.0, -25.5, 0.5, -2.0, -2.6], [-402.0, -34.3, 0.5, -2.0, -2.6], [-399.0, -14.68182, 0.5, -2.0, -2.6], [-399.0, -24.68182, 0.5, -2.0, -2.6], [-399.0, -33.48182, 0.5, -2.0, -2.6], [-394.0, -13.31818, 0.5, -2.0, -2.6], [-394.0, -23.31818, 0.5, -2.0, -2.6], [-394.0, -32.11818, 0.5, -2.0, -2.6], [-391.0, -12.5, 0.5, -2.0, -2.6], [-391.0, -22.5, 0.5, -2.0, -2.6], [-391.0, -31.3, 0.5, -2.0, -2.6], [-389.0, -11.71429, 0.5, -2.0, -2.6], [-389.0, -21.71429, 0.5, -2.0, -2.6], [-389.0, -30.51429, 0.5, -2.0, -2.6], [-384.0, -9.75, 0.5, -2.0, -2.6], [-384.0, -19.75, 0.5, -2.0, -2.6], [-384.0, -28.55, 0.5, -2.0, -2.6], [-379.0, -7.78571, 0.5, -2.0, -2.6], [-379.0, -17.78571, 0.5, -2.0, -2.6], [-379.0, -26.58571, 0.5, -2.0, -2.6], [-377.0, -7.0, 0.5, -2.0, -2.6], [-377.0, -17.0, 0.5, -2.0, -2.6], [-377.0, -25.8, 0.5, -2.0, -2.6], [-374.0, -5.5, 0.5, -2.0, -2.6], [-374.0, -15.5, 0.5, -2.0, -2.6], [-374.0, -24.3, 0.5, -2.0, -2.6], [-369.0, -3.0, 0.5, -2.0, -2.6], [-369.0, -13.0, 0.5, -2.0, -2.6], [-369.0, -21.8, 0.5, -2.0, -2.6], [-364.0, -0.5, 0.5, -2.0, -2.6], [-364.0, -10.5, 0.5, -2.0, -2.6], [-364.0, -19.3, 0.5, -2.0, -2.6], [-359.0, 2.0, 0.5, -2.0, -2.6], [-359.0, -8.0, 0.5, -2.0, -2.6], [-359.0, -16.8, 0.5, -2.0, -2.6], [-354.0, 4.5, 0.5, -2.0, -2.6], [-354.0, -5.5, 0.5, -2.0, -2.6], [-354.0, -14.3, 0.5, -2.0, -2.6], [-349.0, 7.0, 0.5, -2.0, -2.6], [-349.0, -3.0, 0.5, -2.0, -2.6], [-349.0, -11.8, 0.5, -2.0, -2.6], [-344.0, 9.5, 0.5, -2.0, -2.6], [-344.0, -0.5, 0.5, -2.0, -2.6], [-344.0, -9.3, 0.5, -2.0, -2.6], [-339.0, 12.0, 0.5, -2.0, -2.6], [-339.0, 2.0, 0.5, -2.0, -2.6], [-339.0, -6.8, 0.5, -2.0, -2.6], [-335.0, 14.0, 0.5, -2.0, -2.6], [-335.0, 4.0, 0.5, -2.0, -2.6], [-335.0, -4.8, 0.5, -2.0, -2.6], [-334.0, 14.51974, 0.5, -2.0, -2.6], [-334.0, 4.51974, 0.5, -2.0, -2.6], [-334.0, -4.28026, 0.5, -2.0, -2.6], [-329.0, 17.11842, 0.5, -2.0, -2.6], [-329.0, 7.11842, 0.5, -2.0, -2.6], [-329.0, -1.68158, 0.5, -2.0, -2.6], [-324.0, 19.71711, 0.5, -2.0, -2.6], [-324.0, 9.71711, 0.5, -2.0, -2.6], [-324.0, 0.91711, 0.5, -2.0, -2.6], [-319.0, 22.31579, 0.5, -2.0, -2.6], [-319.0, 12.31579, 0.5, -2.0, -2.6], [-319.0, 3.51579, 0.5, -2.0, -2.6], [-314.0, 24.91447, 0.5, -2.0, -2.6], [-314.0, 14.91447, 0.5, -2.0, -2.6], [-314.0, 6.11447, 0.5, -2.0, -2.6], [-309.0, 27.51316, 0.5, -2.0, -2.6], [-309.0, 17.51316, 0.5, -2.0, -2.6], [-309.0, 8.71316, 0.5, -2.0, -2.6], [-304.0, 30.11184, 0.5, -2.0, -2.6], [-304.0, 20.11184, 0.5, -2.0, -2.6], [-304.0, 11.31184, 0.5, -2.0, -2.6], [-299.0, 32.71053, 0.5, -2.0, -2.6], [-299.0, 22.71053, 0.5, -2.0, -2.6], [-299.0, 13.91053, 0.5, -2.0, -2.6], [-294.0, 35.30921, 0.5, -2.0, -2.6], [-294.0, 25.30921, 0.5, -2.0, -2.6], [-294.0, 16.50921, 0.5, -2.0, -2.6], [-289.0, 37.90789, 0.5, -2.0, -2.6], [-289.0, 27.90789, 0.5, -2.0, -2.6], [-289.0, 19.10789, 0.5, -2.0, -2.6], [-284.0, 40.50658, 0.5, -2.0, -2.6], [-284.0, 30.50658, 0.5, -2.0, -2.6], [-284.0, 21.70658, 0.5, -2.0, -2.6], [-279.0, 43.10526, 0.5, -2.0, -2.6], [-279.0, 33.10526, 0.5, -2.0, -2.6], [-279.0, 24.30526, 0.5, -2.0, -2.6], [-274.0, 45.70395, 0.5, -2.0, -2.6], [-274.0, 35.70395, 0.5, -2.0, -2.6], [-274.0, 26.90395, 0.5, -2.0, -2.6], [-269.0, 48.30263, 0.5, -2.0, -2.6], [-269.0, 38.30263, 0.5, -2.0, -2.6], [-269.0, 29.50263, 0.5, -2.0, -2.6], [-264.0, 50.90132, 0.5, -2.0, -2.6], [-264.0, 40.90132, 0.5, -2.0, -2.6], [-264.0, 32.10132, 0.5, -2.0, -2.6], [-259.0, 53.5, 0.5, -2.0, -2.6], [-259.0, 43.5, 0.5, -2.0, -2.6], [-259.0, 34.7, 0.5, -2.0, -2.6], [-254.0, 56.09868, 0.5, -2.0, -2.6], [-254.0, 46.09868, 0.5, -2.0, -2.6], [-254.0, 37.29868, 0.5, -2.0, -2.6], [-249.0, 58.69737, 0.5, -2.0, -2.6], [-249.0, 48.69737, 0.5, -2.0, -2.6], [-249.0, 39.89737, 0.5, -2.0, -2.6], [-244.0, 61.29605, 0.5, -2.0, -2.6], [-244.0, 51.29605, 0.5, -2.0, -2.6], [-244.0, 42.49605, 0.5, -2.0, -2.6], [-239.0, 63.89474, 0.5, -2.0, -2.6], [-239.0, 53.89474, 0.5, -2.0, -2.6], [-239.0, 45.09474, 0.5, -2.0, -2.6], [-234.0, 66.49342, 0.5, -2.0, -2.6], [-234.0, 56.49342, 0.5, -2.0, -2.6], [-234.0, 47.69342, 0.5, -2.0, -2.6], [-229.0, 69.09211, 0.5, -2.0, -2.6], [-229.0, 59.09211, 0.5, -2.0, -2.6], [-229.0, 50.29211, 0.5, -2.0, -2.6], [-224.0, 71.69079, 0.5, -2.0, -2.6], [-224.0, 61.69079, 0.5, -2.0, -2.6], [-224.0, 52.89079, 0.5, -2.0, -2.6], [-223.0, 72.21053, 0.5, -2.0, -2.6], [-223.0, 62.21053, 0.5, -2.0, -2.6], [-223.0, 53.41053, 0.5, -2.0, -2.6], [-219.0, 74.28947, 0.39865, -1.87838, -2.4864], [-219.0, 64.28947, 0.39865, -1.87838, -2.4864], [-219.0, 55.48947, 0.39865, -1.87838, -2.4864], [-214.0, 76.88816, 0.22973, -1.67568, -2.3444], [-214.0, 66.88816, 0.22973, -1.67568, -2.3444], [-214.0, 58.08816, 0.22973, -1.67568, -2.3444], [-209.0, 79.48684, 0.06081, -1.47297, -2.2024], [-209.0, 69.48684, 0.06081, -1.47297, -2.2024], [-209.0, 60.68684, 0.06081, -1.47297, -2.2024], [-204.0, 82.08553, -0.10811, -1.27027, -2.0604], [-204.0, 72.08553, -0.10811, -1.27027, -2.0604], [-204.0, 63.28553, -0.10811, -1.27027, -2.0604], [-199.0, 84.68421, -0.27703, -1.06757, -1.9184], [-199.0, 74.68421, -0.27703, -1.06757, -1.9184], [-199.0, 65.88421, -0.27703, -1.06757, -1.9184], [-194.0, 87.28289, -0.44595, -0.86486, -1.7764], [-194.0, 77.28289, -0.44595, -0.86486, -1.7764], [-194.0, 68.48289, -0.44595, -0.86486, -1.7764], [-189.0, 89.88158, -0.61486, -0.66216, -1.6344], [-189.0, 79.88158, -0.61486, -0.66216, -1.6344], [-189.0, 71.08158, -0.61486, -0.66216, -1.6344], [-184.0, 92.48026, -0.78378, -0.45946, -1.4924], [-184.0, 82.48026, -0.78378, -0.45946, -1.4924], [-184.0, 73.68026, -0.78378, -0.45946, -1.4924], [-183.0, 93.0, -0.81757, -0.41892, -1.464], [-183.0, 83.0, -0.81757, -0.41892, -1.464], [-183.0, 74.2, -0.81757, -0.41892, -1.464], [-179.0, 94.35294, -0.9527, -0.25676, -1.3504], [-179.0, 84.35294, -0.9527, -0.25676, -1.3504], [-179.0, 75.55294, -0.9527, -0.25676, -1.3504], [-174.0, 96.04412, -1.12162, -0.05405, -1.2084], [-174.0, 86.04412, -1.12162, -0.05405, -1.2084], [-174.0, 77.24412, -1.12162, -0.05405, -1.2084], [-169.0, 97.73529, -1.29054, 0.14865, -1.0664], [-169.0, 87.73529, -1.29054, 0.14865, -1.0664], [-169.0, 78.93529, -1.29054, 0.14865, -1.0664], [-164.0, 99.42647, -1.45946, 0.35135, -0.9244], [-164.0, 89.42647, -1.45946, 0.35135, -0.9244], [-164.0, 80.62647, -1.45946, 0.35135, -0.9244], [-159.0, 101.11765, -1.62838, 0.55405, -0.7824], [-159.0, 91.11765, -1.62838, 0.55405, -0.7824], [-159.0, 82.31765, -1.62838, 0.55405, -0.7824], [-154.0, 102.80882, -1.7973, 0.75676, -0.6404], [-154.0, 92.80882, -1.7973, 0.75676, -0.6404], [-154.0, 84.00882, -1.7973, 0.75676, -0.6404], [-149.0, 104.5, -1.96622, 0.95946, -0.4984], [-149.0, 94.5, -1.96622, 0.95946, -0.4984], [-149.0, 85.7, -1.96622, 0.95946, -0.4984], [-148.0, 104.71034, -2.0, 1.0, -0.47], [-148.0, 94.71034, -2.0, 1.0, -0.47], [-148.0, 85.91034, -2.0, 1.0, -0.47], [-144.0, 105.55172, -2.0, 1.0, -0.47], [-144.0, 95.55172, -2.0, 1.0, -0.47], [-144.0, 86.75172, -2.0, 1.0, -0.47], [-139.0, 106.60345, -2.0, 1.0, -0.47], [-139.0, 96.60345, -2.0, 1.0, -0.47], [-139.0, 87.80345, -2.0, 1.0, -0.47], [-134.0, 107.65517, -2.0, 1.0, -0.47], [-134.0, 97.65517, -2.0, 1.0, -0.47], [-134.0, 88.85517, -2.0, 1.0, -0.47], [-129.0, 108.7069, -2.0, 1.0, -0.47], [-129.0, 98.7069, -2.0, 1.0, -0.47], [-129.0, 89.9069, -2.0, 1.0, -0.47], [-124.0, 109.75862, -2.0, 1.0, -0.47], [-124.0, 99.75862, -2.0, 1.0, -0.47], [-124.0, 90.95862, -2.0, 1.0, -0.47], [-120.0, 110.6, -2.0, 1.0, -0.47], [-120.0, 100.6, -2.0, 1.0, -0.47], [-120.0, 91.8, -2.0, 1.0, -0.47], [-119.0, 110.76951, -2.0, 1.0, -0.47], [-119.0, 100.76951, -2.0, 1.0, -0.47], [-119.0, 91.96951, -2.0, 1.0, -0.47], [-114.0, 111.61707, -2.0, 1.0, -0.47], [-114.0, 101.61707, -2.0, 1.0, -0.47], [-114.0, 92.81707, -2.0, 1.0, -0.47], [-109.0, 112.46463, -2.0, 1.0, -0.47], [-109.0, 102.46463, -2.0, 1.0, -0.47], [-109.0, 93.66463, -2.0, 1.0, -0.47], [-104.0, 113.3122, -2.0, 1.0, -0.47], [-104.0, 103.3122, -2.0, 1.0, -0.47], [-104.0, 94.5122, -2.0, 1.0, -0.47], [-99.0, 114.15976, -2.0, 1.0, -0.47], [-99.0, 104.15976, -2.0, 1.0, -0.47], [-99.0, 95.35976, -2.0, 1.0, -0.47], [-94.0, 115.00732, -2.0, 1.0, -0.47], [-94.0, 105.00732, -2.0, 1.0, -0.47], [-94.0, 96.20732, -2.0, 1.0, -0.47], [-89.0, 115.85488, -2.0, 1.0, -0.47], [-89.0, 105.85488, -2.0, 1.0, -0.47], [-89.0, 97.05488, -2.0, 1.0, -0.47], [-84.0, 116.70244, -2.0, 1.0, -0.47], [-84.0, 106.70244, -2.0, 1.0, -0.47], [-84.0, 97.90244, -2.0, 1.0, -0.47], [-79.0, 117.55, -2.0, 1.0, -0.47], [-79.0, 107.55, -2.0, 1.0, -0.47], [-79.0, 98.75, -2.0, 1.0, -0.47], [-74.0, 118.39756, -2.0, 1.0, -0.47], [-74.0, 108.39756, -2.0, 1.0, -0.47], [-74.0, 99.59756, -2.0, 1.0, -0.47], [-69.0, 119.24512, -2.0, 1.0, -0.47], [-69.0, 109.24512, -2.0, 1.0, -0.47], [-69.0, 100.44512, -2.0, 1.0, -0.47], [-68.0, 119.41463, -2.0, 1.0, -0.47], [-68.0, 109.41463, -2.0, 1.0, -0.47], [-68.0, 100.61463, -2.0, 1.0, -0.47], [-64.0, 120.09268, -1.91429, 1.0, -0.3993], [-64.0, 110.09268, -1.91429, 1.0, -0.3993], [-64.0, 101.29268, -1.91429, 1.0, -0.3993], [-59.0, 120.94024, -1.77143, 1.0, -0.311], [-59.0, 110.94024, -1.77143, 1.0, -0.311], [-59.0, 102.14024, -1.77143, 1.0, -0.311], [-54.0, 121.7878, -1.62857, 1.0, -0.2227], [-54.0, 111.7878, -1.62857, 1.0, -0.2227], [-54.0, 102.9878, -1.62857, 1.0, -0.2227], [-49.0, 122.63537, -1.48571, 1.0, -0.1343], [-49.0, 112.63537, -1.48571, 1.0, -0.1343], [-49.0, 103.83537, -1.48571, 1.0, -0.1343], [-44.0, 123.48293, -1.34286, 1.0, -0.046], [-44.0, 113.48293, -1.34286, 1.0, -0.046], [-44.0, 104.68293, -1.34286, 1.0, -0.046], [-39.0, 124.33049, -1.2, 1.0, 0.0423], [-39.0, 114.33049, -1.2, 1.0, 0.0423], [-39.0, 105.53049, -1.2, 1.0, 0.0423], [-38.0, 124.5, -1.17143, 1.0, 0.06], [-38.0, 114.5, -1.17143, 1.0, 0.06], [-38.0, 105.7, -1.17143, 1.0, 0.06], [-34.0, 125.20545, -1.05714, 1.0, 0.0956], [-34.0, 115.20545, -1.05714, 1.0, 0.0956], [-34.0, 106.40545, -1.05714, 1.0, 0.0956], [-29.0, 126.08727, -0.91429, 1.0, 0.1402], [-29.0, 116.08727, -0.91429, 1.0, 0.1402], [-29.0, 107.28727, -0.91429, 1.0, 0.1402], [-24.0, 126.96909, -0.77143, 1.0, 0.1847], [-24.0, 116.96909, -0.77143, 1.0, 0.1847], [-24.0, 108.16909, -0.77143, 1.0, 0.1847], [-19.0, 127.85091, -0.62857, 1.0, 0.2293], [-19.0, 117.85091, -0.62857, 1.0, 0.2293], [-19.0, 109.05091, -0.62857, 1.0, 0.2293], [-14.0, 128.73273, -0.48571, 1.0, 0.2738], [-14.0, 118.73273, -0.48571, 1.0, 0.2738], [-14.0, 109.93273, -0.48571, 1.0, 0.2738], [-9.0, 129.61455, -0.34286, 1.0, 0.3184], [-9.0, 119.61455, -0.34286, 1.0, 0.3184], [-9.0, 110.81455, -0.34286, 1.0, 0.3184], [-4.0, 130.49636, -0.2, 1.0, 0.3629], [-4.0, 120.49636, -0.2, 1.0, 0.3629], [-4.0, 111.69636, -0.2, 1.0, 0.3629], [1.0, 131.37818, -0.05714, 1.0, 0.4075], [1.0, 121.37818, -0.05714, 1.0, 0.4075], [1.0, 112.57818, -0.05714, 1.0, 0.4075], [6.0, 132.26, 0.0, 1.0, 0.452], [6.0, 122.26, 0.0, 1.0, 0.452], [6.0, 113.46, 0.0, 1.0, 0.452], [11.0, 133.14182, 0.0, 1.0, 0.4965], [11.0, 123.14182, 0.0, 1.0, 0.4965], [11.0, 114.34182, 0.0, 1.0, 0.4965], [16.0, 134.02364, 0.0, 1.0, 0.5411], [16.0, 124.02364, 0.0, 1.0, 0.5411], [16.0, 115.22364, 0.0, 1.0, 0.5411], [17.0, 134.2, 0.0, 1.0, 0.55], [17.0, 124.2, 0.0, 1.0, 0.55], [17.0, 115.4, 0.0, 1.0, 0.55], [21.0, 134.81714, 0.0, 1.0, 0.55], [21.0, 124.81714, 0.0, 1.0, 0.55], [21.0, 116.01714, 0.0, 1.0, 0.55], [26.0, 135.58857, 0.0, 1.0, 0.55], [26.0, 125.58857, 0.0, 1.0, 0.55], [26.0, 116.78857, 0.0, 1.0, 0.55], [31.0, 136.36, 0.0, 1.0, 0.55], [31.0, 126.36, 0.0, 1.0, 0.55], [31.0, 117.56, 0.0, 1.0, 0.55], [36.0, 137.13143, 0.0, 1.0, 0.55], [36.0, 127.13143, 0.0, 1.0, 0.55], [36.0, 118.33143, 0.0, 1.0, 0.55], [41.0, 137.90286, 0.0, 1.0, 0.55], [41.0, 127.90286, 0.0, 1.0, 0.55], [41.0, 119.10286, 0.0, 1.0, 0.55], [46.0, 138.67429, 0.0, 1.0, 0.55], [46.0, 128.67429, 0.0, 1.0, 0.55], [46.0, 119.87429, 0.0, 1.0, 0.55], [51.0, 139.44571, 0.0, 1.0, 0.55], [51.0, 129.44571, 0.0, 1.0, 0.55], [51.0, 120.64571, 0.0, 1.0, 0.55], [56.0, 140.21714, 0.0, 1.0, 0.55], [56.0, 130.21714, 0.0, 1.0, 0.55], [56.0, 121.41714, 0.0, 1.0, 0.55], [61.0, 140.98857, 0.0, 1.0, 0.55], [61.0, 130.98857, 0.0, 1.0, 0.55], [61.0, 122.18857, 0.0, 1.0, 0.55], [66.0, 141.76, 0.0, 1.0, 0.55], [66.0, 131.76, 0.0, 1.0, 0.55], [66.0, 122.96, 0.0, 1.0, 0.55], [71.0, 142.53143, 0.0, 1.0, 0.55], [71.0, 132.53143, 0.0, 1.0, 0.55], [71.0, 123.73143, 0.0, 1.0, 0.55], [76.0, 143.30286, 0.0, 1.0, 0.55], [76.0, 133.30286, 0.0, 1.0, 0.55], [76.0, 124.50286, 0.0, 1.0, 0.55], [81.0, 144.07429, 0.0, 1.0, 0.55], [81.0, 134.07429, 0.0, 1.0, 0.55], [81.0, 125.27429, 0.0, 1.0, 0.55], [86.0, 144.84571, 0.0, 1.0, 0.55], [86.0, 134.84571, 0.0, 1.0, 0.55], [86.0, 126.04571, 0.0, 1.0, 0.55], [87.0, 145.0, 0.0, 1.0, 0.55], [87.0, 135.0, 0.0, 1.0, 0.55], [87.0, 126.2, 0.0, 1.0, 0.55]],cells=[[187, 1, 0], [2, 310, 0], [225, 310, 2], [3, 895, 2], [1606, 1609, 1], [215, 185, 0], [697, 699, 187], [695, 697, 187], [699, 697, 200], [697, 695, 200], [185, 216, 623], [215, 216, 185], [221, 310, 225], [886, 888, 107], [186, 187, 0], [185, 186, 0], [186, 691, 187], [701, 699, 200], [201, 701, 200], [699, 701, 187], [216, 625, 623], [719, 216, 215], [221, 311, 310], [694, 692, 552], [692, 694, 184], [694, 167, 184], [903, 901, 2], [894, 249, 2], [935, 895, 3], [935, 933, 895], [1669, 3, 1], [693, 695, 187], [691, 693, 187], [695, 693, 200], [693, 190, 200], [190, 693, 691], [689, 186, 687], [186, 689, 691], [681, 185, 623], [681, 683, 185], [625, 681, 623], [685, 186, 185], [683, 685, 185], [186, 685, 687], [217, 719, 215], [217, 215, 0], [312, 217, 0], [629, 685, 683], [229, 225, 2], [233, 229, 2], [229, 1020, 225], [229, 233, 1024], [929, 927, 895], [927, 929, 922], [955, 953, 3], [915, 913, 2], [909, 907, 2], [111, 108, 901], [903, 111, 901], [111, 909, 110], [909, 111, 907], [892, 249, 894], [897, 894, 2], [897, 892, 894], [892, 897, 108], [886, 250, 888], [250, 249, 888], [982, 16, 984], [16, 982, 983], [193, 202, 190], [636, 638, 1], [630, 713, 632], [628, 630, 1], [630, 632, 1], [219, 217, 312], [259, 219, 312], [627, 625, 216], [629, 627, 216], [627, 629, 683], [681, 627, 683], [627, 681, 625], [685, 189, 687], [629, 189, 685], [189, 689, 687], [189, 190, 691], [689, 189, 691], [228, 227, 1042], [227, 228, 677], [515, 513, 552], [554, 694, 552], [554, 556, 694], [513, 554, 552], [556, 554, 511], [554, 513, 511], [509, 556, 511], [509, 1170, 55], [556, 696, 694], [696, 167, 694], [654, 656, 1], [656, 658, 1], [660, 1606, 1], [658, 660, 1], [175, 749, 755], [666, 1537, 668], [666, 1594, 664], [1591, 1594, 666], [1594, 1597, 664], [375, 982, 984], [933, 931, 895], [931, 929, 895], [924, 927, 922], [120, 924, 922], [927, 924, 895], [113, 1359, 110], [909, 113, 110], [117, 120, 922], [117, 893, 895], [924, 117, 895], [117, 924, 120], [991, 16, 989], [16, 991, 990], [955, 131, 953], [131, 128, 949], [959, 961, 1791], [961, 959, 3], [957, 1779, 956], [957, 955, 3], [959, 957, 3], [895, 917, 2], [917, 915, 2], [893, 917, 895], [913, 911, 2], [911, 909, 2], [911, 113, 909], [111, 905, 907], [905, 111, 903], [907, 905, 2], [905, 903, 2], [890, 892, 108], [890, 108, 107], [888, 890, 107], [249, 890, 888], [892, 890, 249], [108, 899, 901], [897, 899, 108], [901, 899, 2], [899, 897, 2], [110, 1346, 107], [884, 886, 107], [884, 250, 886], [231, 230, 1024], [1040, 231, 1042], [227, 1040, 1042], [241, 237, 2], [237, 233, 2], [237, 1030, 233], [245, 241, 2], [249, 245, 2], [1036, 237, 241], [1272, 142, 932], [941, 125, 126], [142, 121, 932], [121, 934, 932], [16, 21, 989], [16, 11, 984], [1720, 1723, 3], [1723, 1720, 1724], [1720, 1721, 1724], [1722, 1721, 1718], [1725, 1721, 1722], [1721, 1725, 1724], [1621, 1624, 1], [796, 1085, 798], [39, 445, 447], [1657, 1660, 1], [1660, 1663, 1], [1666, 1669, 1], [1663, 1666, 1], [707, 705, 201], [705, 707, 187], [709, 707, 201], [187, 709, 1], [707, 709, 187], [715, 630, 628], [630, 715, 713], [713, 715, 1], [219, 725, 217], [631, 189, 629], [189, 631, 188], [631, 633, 188], [633, 631, 719], [719, 631, 216], [631, 629, 216], [720, 188, 747], [720, 189, 188], [224, 675, 320], [675, 224, 677], [1020, 226, 225], [513, 456, 511], [1170, 753, 55], [696, 558, 55], [558, 696, 556], [558, 509, 55], [509, 558, 556], [183, 696, 55], [696, 183, 167], [660, 662, 1606], [662, 660, 1519], [169, 704, 176], [704, 169, 175], [166, 1548, 1545], [1548, 173, 1551], [313, 314, 317], [313, 259, 312], [314, 313, 310], [310, 313, 0], [313, 312, 0], [224, 223, 677], [223, 227, 677], [178, 716, 718], [716, 178, 714], [178, 177, 714], [6, 1237, 379], [445, 1266, 447], [1265, 1263, 1242], [1242, 1263, 1240], [404, 537, 406], [915, 114, 913], [114, 911, 913], [911, 114, 113], [917, 114, 915], [114, 917, 893], [117, 891, 893], [891, 114, 893], [113, 891, 889], [114, 891, 113], [128, 947, 949], [947, 945, 3], [949, 947, 3], [954, 131, 955], [131, 132, 953], [132, 131, 949], [131, 948, 128], [948, 127, 128], [948, 131, 130], [948, 950, 140], [950, 948, 130], [1729, 1732, 3], [1752, 1749, 1168], [1748, 1745, 1749], [1785, 957, 959], [1783, 1786, 3], [1786, 1789, 3], [1789, 135, 3], [1765, 1768, 3], [1778, 1775, 1779], [113, 1361, 1359], [1346, 106, 107], [106, 1346, 898], [106, 884, 107], [109, 1346, 110], [898, 1344, 252], [1346, 1344, 898], [229, 1022, 1020], [1022, 229, 1024], [230, 1022, 1024], [239, 1030, 238], [1036, 1034, 237], [1034, 239, 238], [242, 1036, 241], [1043, 1041, 243], [239, 1041, 1043], [945, 943, 3], [943, 941, 3], [128, 943, 945], [125, 943, 128], [943, 125, 941], [125, 939, 126], [939, 941, 126], [941, 939, 3], [1274, 1272, 932], [934, 1274, 932], [1276, 1274, 934], [935, 123, 933], [121, 122, 934], [122, 123, 935], [122, 931, 933], [123, 122, 933], [931, 122, 929], [122, 142, 930], [122, 121, 142], [985, 16, 983], [985, 21, 16], [376, 985, 983], [988, 16, 990], [988, 11, 16], [374, 376, 983], [374, 981, 372], [981, 374, 983], [942, 125, 128], [125, 942, 124], [127, 942, 128], [1706, 143, 1703], [143, 1708, 1705], [1714, 1715, 1718], [1719, 1722, 1718], [1715, 1719, 1718], [1725, 1728, 1724], [1726, 1729, 3], [1723, 1726, 3], [1726, 1730, 1729], [1609, 1612, 1], [1612, 1615, 1], [1618, 1621, 1], [1615, 1618, 1], [1627, 1630, 1], [1624, 1627, 1], [1654, 1657, 1], [1651, 1654, 1], [1645, 1648, 1], [1648, 1651, 1], [1636, 1639, 1], [1642, 1645, 1], [1639, 1642, 1], [796, 1087, 1085], [1087, 43, 1089], [448, 446, 39], [465, 1214, 48], [465, 463, 1214], [463, 1216, 1214], [1709, 1706, 1710], [143, 1709, 1712], [1709, 143, 1706], [1707, 963, 1710], [1706, 1707, 1710], [1707, 1706, 1703], [1667, 1666, 1663], [1696, 1699, 3], [1693, 1696, 3], [1675, 1678, 3], [1678, 1681, 3], [1681, 1678, 1682], [190, 1410, 200], [202, 1410, 190], [1410, 201, 200], [1411, 634, 632], [632, 634, 1], [634, 636, 1], [204, 202, 193], [1452, 204, 1455], [196, 204, 193], [703, 701, 201], [705, 703, 201], [701, 703, 187], [703, 705, 187], [713, 711, 632], [711, 713, 1], [709, 711, 1], [717, 715, 628], [717, 624, 1], [715, 717, 1], [220, 647, 645], [725, 723, 217], [188, 637, 747], [720, 722, 189], [722, 720, 747], [682, 675, 677], [213, 688, 184], [686, 688, 213], [226, 1038, 227], [1038, 1040, 227], [1038, 226, 1020], [1022, 1038, 1020], [1038, 1022, 230], [1038, 230, 231], [1040, 1038, 231], [525, 468, 58], [424, 404, 406], [474, 50, 477], [50, 474, 531], [517, 460, 515], [1175, 1177, 760], [47, 466, 48], [483, 466, 468], [468, 466, 58], [710, 177, 176], [704, 706, 176], [753, 751, 55], [749, 751, 755], [175, 698, 749], [183, 698, 175], [698, 183, 55], [751, 698, 55], [698, 751, 749], [662, 1525, 664], [662, 1603, 1606], [1523, 1519, 1520], [1523, 1527, 1526], [638, 640, 1], [640, 642, 1], [644, 646, 1], [642, 644, 1], [646, 644, 1450], [652, 654, 1], [650, 652, 1], [652, 154, 654], [652, 650, 154], [1453, 646, 1450], [1453, 1456, 646], [1456, 648, 646], [650, 648, 154], [646, 648, 1], [648, 650, 1], [702, 704, 175], [172, 169, 176], [165, 172, 166], [172, 165, 169], [170, 1548, 166], [1548, 170, 173], [170, 172, 173], [172, 170, 166], [315, 314, 310], [301, 318, 314], [263, 262, 313], [271, 313, 317], [223, 300, 222], [663, 206, 661], [1588, 666, 668], [1588, 1591, 666], [461, 1218, 463], [1594, 1598, 1597], [1575, 178, 718], [672, 1567, 1570], [1567, 678, 1570], [790, 804, 792], [1698, 8, 1701], [963, 1077, 1075], [1707, 1077, 963], [400, 402, 1085], [1085, 402, 798], [402, 800, 798], [800, 402, 8], [1244, 1265, 1242], [394, 392, 994], [453, 392, 1089], [392, 394, 1089], [392, 992, 994], [992, 392, 390], [1239, 1237, 6], [1241, 1239, 6], [443, 445, 39], [239, 1035, 1033], [1035, 239, 1043], [57, 521, 519], [57, 525, 58], [517, 57, 519], [525, 57, 527], [51, 493, 48], [472, 474, 477], [129, 128, 945], [947, 129, 945], [129, 947, 128], [952, 950, 130], [950, 952, 1156], [131, 952, 130], [954, 952, 131], [132, 951, 953], [951, 132, 949], [953, 951, 3], [951, 949, 3], [1754, 1757, 1753], [138, 1745, 1748], [1788, 959, 1791], [1788, 1785, 959], [957, 1782, 1779], [1785, 1782, 957], [1782, 1778, 1779], [1782, 1781, 1778], [1781, 1782, 1785], [1790, 135, 1789], [961, 1790, 1791], [925, 961, 3], [135, 925, 3], [925, 1790, 961], [1790, 925, 135], [1757, 1756, 1753], [1753, 1756, 3], [1760, 1756, 1757], [1765, 919, 1768], [1774, 1777, 3], [1768, 1771, 3], [1771, 1774, 3], [1761, 1758, 1167], [1776, 1775, 1772], [1773, 1776, 1772], [1775, 1776, 1779], [1779, 1776, 956], [958, 1773, 1770], [958, 1167, 956], [1776, 958, 956], [958, 1776, 1773], [1767, 958, 1770], [919, 1769, 1772], [928, 122, 930], [122, 928, 929], [353, 975, 973], [20, 347, 975], [347, 20, 15], [980, 15, 981], [15, 980, 978], [978, 980, 369], [880, 251, 250], [1359, 1357, 110], [233, 1026, 1024], [1030, 1028, 233], [1028, 1026, 233], [1026, 1028, 234], [248, 247, 252], [247, 251, 252], [858, 860, 863], [858, 248, 252], [860, 858, 252], [1032, 1034, 238], [1034, 1032, 237], [1030, 1032, 238], [237, 1032, 1030], [1039, 242, 243], [1041, 1039, 243], [242, 1039, 1036], [1039, 1034, 1036], [1034, 1039, 239], [1039, 1041, 239], [992, 17, 994], [994, 17, 12], [17, 995, 22], [937, 122, 935], [122, 937, 125], [937, 939, 125], [937, 935, 3], [939, 937, 3], [987, 985, 380], [985, 987, 21], [21, 987, 989], [987, 383, 989], [985, 378, 380], [378, 985, 376], [988, 986, 11], [11, 986, 984], [986, 379, 984], [986, 6, 379], [382, 1241, 6], [986, 382, 6], [382, 986, 988], [382, 384, 1245], [382, 988, 384], [1275, 1277, 372], [1277, 374, 372], [141, 938, 124], [1045, 948, 140], [1071, 1725, 1722], [1717, 1714, 1718], [1721, 1717, 1718], [1717, 1721, 1720], [1717, 1720, 3], [1714, 1717, 3], [1714, 1711, 1715], [1715, 1711, 1712], [1711, 143, 1712], [1711, 1708, 143], [1711, 1714, 3], [1705, 1711, 3], [1708, 1711, 1705], [1716, 1715, 1712], [1716, 1719, 1715], [1719, 1716, 963], [1727, 1723, 1724], [1727, 1726, 1723], [1726, 1727, 1730], [1728, 1727, 1724], [1730, 1727, 1731], [1727, 1728, 1731], [1660, 1664, 1663], [1664, 1667, 1663], [1630, 1633, 1], [1633, 1636, 1], [787, 789, 798], [800, 787, 798], [1678, 1679, 1682], [1675, 1679, 1678], [1679, 1675, 1676], [398, 400, 1085], [1087, 398, 1085], [398, 998, 400], [1247, 449, 447], [449, 39, 447], [789, 88, 798], [88, 796, 798], [39, 444, 442], [446, 444, 39], [493, 495, 48], [495, 493, 442], [444, 495, 442], [539, 408, 406], [537, 539, 406], [1625, 1624, 1621], [1218, 500, 463], [500, 1216, 463], [1139, 716, 714], [1217, 500, 1218], [786, 1671, 784], [1671, 786, 1674], [1702, 1705, 3], [1699, 1702, 3], [1702, 143, 1705], [143, 1702, 1703], [1702, 1699, 1703], [1687, 1690, 3], [1690, 1693, 3], [1669, 1672, 3], [1672, 1675, 3], [1673, 1672, 1669], [1675, 1672, 1676], [1672, 1673, 1676], [1684, 1687, 3], [1681, 1684, 3], [1684, 1688, 1687], [647, 730, 645], [730, 647, 732], [192, 730, 732], [730, 192, 728], [192, 726, 728], [726, 192, 724], [192, 722, 724], [722, 192, 189], [647, 734, 732], [649, 220, 733], [220, 649, 647], [649, 734, 647], [1408, 709, 201], [1408, 711, 709], [1408, 1411, 632], [711, 1408, 632], [1413, 1410, 202], [626, 717, 628], [717, 626, 624], [626, 628, 1], [624, 626, 1], [220, 731, 733], [727, 220, 645], [727, 725, 219], [217, 721, 719], [723, 721, 217], [633, 635, 188], [635, 637, 188], [745, 637, 743], [639, 745, 743], [637, 745, 747], [745, 639, 747], [726, 191, 728], [191, 726, 724], [191, 730, 728], [730, 191, 645], [191, 643, 645], [643, 727, 645], [727, 643, 725], [228, 679, 677], [675, 684, 320], [682, 684, 675], [684, 686, 320], [57, 54, 548], [688, 690, 184], [690, 688, 548], [54, 690, 548], [690, 692, 184], [424, 35, 404], [35, 424, 477], [50, 35, 477], [426, 424, 406], [408, 426, 406], [426, 408, 428], [474, 529, 531], [529, 57, 531], [57, 529, 527], [529, 472, 527], [472, 529, 474], [462, 517, 519], [462, 460, 517], [1174, 456, 476], [1174, 44, 456], [509, 1172, 1170], [1172, 44, 1170], [1172, 509, 511], [456, 1172, 511], [44, 1172, 456], [1177, 1108, 760], [762, 1108, 1177], [1176, 1175, 476], [456, 1176, 476], [462, 1184, 460], [1180, 458, 460], [458, 456, 513], [458, 1176, 456], [458, 513, 515], [460, 458, 515], [1179, 762, 1177], [1179, 1181, 764], [177, 712, 714], [710, 712, 177], [1525, 1522, 1526], [1523, 1522, 1519], [1522, 1523, 1526], [1522, 662, 1519], [1522, 1525, 662], [1600, 1603, 662], [1597, 1600, 664], [1600, 662, 664], [155, 199, 208], [163, 214, 167], [167, 214, 184], [214, 213, 184], [211, 214, 163], [1530, 162, 1533], [1530, 1527, 162], [1527, 1530, 1526], [1524, 1523, 1520], [1524, 1527, 1523], [1527, 1524, 162], [152, 204, 196], [208, 198, 207], [199, 198, 208], [198, 206, 207], [1489, 1492, 154], [1486, 1489, 154], [1489, 1486, 1490], [1560, 173, 174], [1560, 1557, 173], [1554, 1557, 1553], [173, 1554, 1551], [1557, 1554, 173], [759, 761, 175], [761, 702, 175], [751, 1104, 755], [1104, 757, 755], [757, 1104, 179], [758, 1175, 760], [179, 758, 760], [169, 171, 175], [168, 171, 169], [171, 168, 167], [183, 171, 167], [171, 183, 175], [1541, 1542, 1545], [1542, 166, 1545], [1542, 1539, 166], [670, 1579, 668], [670, 1576, 1579], [1541, 1540, 1537], [1537, 1540, 668], [304, 301, 314], [315, 304, 314], [304, 305, 301], [305, 304, 308], [308, 307, 311], [311, 307, 310], [307, 315, 310], [304, 307, 308], [307, 304, 315], [313, 260, 259], [262, 260, 313], [260, 219, 259], [268, 263, 313], [271, 268, 313], [268, 269, 266], [269, 268, 271], [669, 667, 288], [673, 223, 224], [673, 671, 223], [673, 224, 320], [671, 294, 223], [663, 209, 206], [665, 209, 663], [209, 665, 667], [669, 209, 667], [667, 285, 288], [665, 285, 667], [319, 665, 663], [319, 663, 661], [1588, 1585, 1589], [1585, 1588, 668], [1586, 1583, 1587], [1585, 1586, 1589], [1576, 147, 1579], [147, 1586, 1579], [1586, 147, 1583], [459, 1593, 457], [1593, 459, 1596], [1220, 459, 1222], [459, 1220, 461], [1595, 1594, 1591], [1595, 1598, 1594], [1599, 1595, 1596], [1595, 1599, 1598], [459, 1599, 1596], [1599, 459, 461], [1571, 1567, 1568], [1567, 1571, 678], [1575, 1572, 178], [1572, 1571, 1568], [1571, 1572, 1575], [1567, 676, 1568], [676, 1567, 1564], [1549, 1552, 672], [670, 1549, 672], [1549, 670, 1546], [1563, 173, 177], [173, 1563, 174], [178, 1563, 177], [1556, 1560, 174], [1557, 1556, 1553], [1560, 1556, 1557], [1692, 794, 1695], [794, 1698, 1695], [794, 804, 8], [1698, 794, 8], [802, 800, 8], [804, 802, 8], [802, 804, 790], [1693, 1697, 1696], [1697, 1698, 1701], [8, 1079, 1701], [1079, 8, 1081], [1704, 1077, 1707], [1704, 1707, 1703], [1079, 1704, 1701], [1704, 1079, 1077], [1077, 1002, 1075], [451, 392, 453], [451, 449, 1247], [443, 441, 1262], [1258, 441, 42], [42, 441, 39], [441, 443, 39], [1264, 1266, 445], [443, 1264, 445], [1264, 443, 1262], [1261, 1238, 1240], [1263, 1261, 1240], [1266, 1268, 447], [1268, 1247, 447], [386, 988, 990], [988, 386, 384], [388, 386, 990], [992, 388, 990], [388, 992, 390], [244, 1043, 243], [535, 537, 404], [35, 535, 404], [535, 35, 50], [1029, 1031, 532], [688, 546, 548], [523, 57, 58], [57, 523, 521], [466, 523, 58], [523, 47, 521], [523, 466, 47], [57, 1329, 531], [489, 491, 48], [491, 51, 48], [436, 491, 489], [51, 36, 493], [434, 436, 489], [436, 434, 39], [434, 432, 39], [430, 483, 428], [432, 430, 39], [487, 489, 48], [487, 434, 489], [434, 487, 432], [470, 525, 527], [472, 470, 527], [525, 470, 468], [1734, 1730, 1731], [323, 137, 1063], [1749, 137, 1168], [952, 1406, 1156], [1047, 1045, 140], [950, 1049, 140], [1049, 1047, 140], [1751, 138, 1748], [1755, 1752, 1168], [138, 1741, 1745], [1738, 1741, 3], [1750, 1754, 1753], [138, 1750, 1747], [1750, 1751, 1754], [1751, 1750, 138], [1750, 1753, 3], [1747, 1750, 3], [1786, 923, 1789], [923, 1790, 1789], [923, 1786, 1783], [1762, 1765, 3], [1780, 1783, 3], [1777, 1780, 3], [1781, 921, 1778], [921, 1777, 1774], [1780, 921, 1781], [921, 1780, 1777], [921, 1775, 1778], [1771, 133, 1774], [133, 921, 1774], [921, 133, 1775], [1775, 133, 1772], [133, 919, 1772], [919, 133, 1768], [133, 1771, 1768], [1761, 1169, 1764], [1169, 1761, 1167], [958, 1169, 1167], [1169, 958, 1767], [1760, 1155, 1764], [1155, 1761, 1764], [1155, 1760, 1757], [1763, 1760, 1764], [928, 24, 926], [1363, 1361, 113], [347, 349, 975], [345, 15, 14], [345, 347, 15], [347, 345, 966], [15, 979, 981], [20, 979, 15], [368, 979, 366], [1064, 1392, 966], [884, 882, 250], [882, 880, 250], [106, 882, 884], [880, 882, 106], [880, 896, 251], [896, 898, 252], [251, 896, 252], [896, 106, 898], [896, 880, 106], [1355, 109, 110], [1357, 1355, 110], [908, 1357, 1359], [109, 1349, 1346], [1350, 860, 252], [1031, 235, 239], [235, 1031, 1029], [239, 235, 1030], [235, 1028, 1030], [1028, 235, 234], [1027, 235, 1029], [235, 1026, 234], [235, 1025, 231], [235, 1027, 1025], [235, 231, 1024], [1026, 235, 1024], [1372, 247, 248], [17, 346, 18], [17, 993, 995], [993, 393, 995], [993, 17, 992], [389, 993, 991], [382, 1243, 1241], [1243, 382, 1245], [1278, 1276, 934], [1281, 378, 376], [940, 141, 124], [942, 940, 124], [1302, 944, 127], [1300, 944, 1302], [944, 1300, 1298], [942, 944, 1298], [944, 942, 127], [995, 395, 397], [393, 395, 995], [395, 1045, 397], [946, 1302, 127], [948, 946, 127], [1045, 946, 948], [940, 1294, 1292], [1294, 940, 942], [383, 385, 989], [385, 1291, 1293], [1291, 385, 383], [30, 1071, 1722], [1719, 30, 1722], [30, 1719, 963], [1069, 1728, 1725], [1071, 1069, 1725], [1728, 1069, 1731], [1083, 402, 400], [998, 1083, 400], [8, 1083, 1081], [402, 1083, 8], [1713, 1716, 1712], [1713, 1709, 1710], [1709, 1713, 1712], [963, 1713, 1710], [1716, 1713, 963], [1642, 1646, 1645], [780, 86, 87], [782, 86, 784], [86, 782, 87], [1689, 1692, 1688], [1689, 794, 1692], [1680, 1679, 1676], [1680, 790, 792], [998, 996, 12], [398, 996, 998], [996, 994, 12], [7, 1087, 1089], [7, 398, 1087], [7, 996, 398], [88, 793, 796], [793, 1087, 796], [793, 43, 1087], [793, 423, 43], [423, 455, 43], [455, 453, 1089], [43, 455, 1089], [791, 88, 789], [791, 793, 88], [793, 791, 423], [499, 446, 448], [499, 467, 48], [414, 416, 39], [408, 410, 428], [410, 430, 428], [430, 410, 39], [539, 1305, 408], [1305, 410, 408], [1305, 1341, 61], [1305, 539, 1341], [37, 454, 405], [1618, 1622, 1621], [1622, 1625, 1621], [1625, 1622, 1626], [1627, 145, 1630], [145, 1633, 1630], [1633, 145, 1636], [471, 473, 1626], [473, 471, 505], [1617, 1614, 467], [1141, 182, 716], [1139, 1141, 716], [1137, 1139, 714], [1138, 1215, 1140], [1215, 1217, 1140], [1217, 1215, 500], [500, 1215, 1216], [1213, 1215, 1138], [786, 788, 1674], [788, 802, 790], [802, 788, 800], [788, 787, 800], [1664, 1668, 1667], [1668, 1671, 1667], [782, 1668, 87], [1671, 1668, 784], [1668, 782, 784], [1670, 1671, 1674], [1673, 1670, 1674], [1671, 1670, 1667], [1670, 1673, 1669], [1666, 1670, 1669], [1667, 1670, 1666], [1684, 1685, 1688], [1685, 1684, 1681], [1685, 1681, 1682], [1685, 1689, 1688], [742, 649, 733], [734, 194, 736], [649, 194, 734], [1413, 1409, 1410], [1410, 1409, 201], [1409, 1408, 201], [1444, 644, 642], [1446, 1449, 1445], [1449, 204, 1452], [1449, 1446, 204], [729, 731, 220], [727, 729, 220], [731, 729, 219], [729, 727, 219], [641, 723, 725], [643, 641, 725], [641, 643, 191], [641, 191, 724], [722, 641, 724], [639, 641, 747], [641, 722, 747], [637, 741, 743], [635, 741, 637], [741, 639, 743], [741, 641, 639], [741, 721, 723], [641, 741, 723], [255, 679, 228], [255, 682, 677], [679, 255, 677], [692, 550, 552], [550, 54, 57], [690, 550, 692], [550, 690, 54], [550, 57, 517], [550, 515, 552], [550, 517, 515], [424, 479, 477], [426, 479, 424], [479, 472, 477], [479, 470, 472], [1186, 464, 48], [462, 464, 1186], [464, 47, 48], [464, 462, 519], [521, 464, 519], [47, 464, 521], [1173, 753, 1170], [1175, 1173, 476], [1173, 1174, 476], [44, 1173, 1170], [1174, 1173, 44], [458, 1178, 1176], [702, 750, 704], [1184, 482, 1183], [482, 462, 1186], [482, 1184, 462], [1114, 754, 1183], [1184, 1182, 460], [708, 710, 176], [706, 708, 176], [1185, 1114, 1183], [1185, 482, 1186], [482, 1185, 1183], [1117, 706, 704], [1115, 1117, 704], [1531, 666, 664], [1538, 1541, 1537], [1538, 1542, 1541], [1538, 1535, 1539], [1542, 1538, 1539], [1535, 1536, 1539], [162, 1536, 1533], [1536, 162, 166], [1539, 1536, 166], [1531, 1532, 1535], [1536, 1532, 1533], [1532, 1536, 1535], [1598, 1601, 1597], [1601, 1600, 1597], [211, 159, 208], [159, 155, 208], [159, 211, 163], [199, 151, 196], [151, 152, 196], [155, 151, 199], [195, 734, 736], [195, 192, 732], [734, 195, 732], [195, 738, 198], [738, 195, 736], [660, 1516, 1519], [1519, 1516, 1520], [1516, 149, 1520], [157, 1509, 1506], [1518, 157, 161], [656, 1504, 658], [1501, 1504, 656], [1509, 1505, 1506], [1505, 1504, 1501], [1489, 1493, 1492], [1493, 1496, 1492], [1493, 1489, 1490], [1487, 1484, 1488], [153, 1479, 152], [1454, 1453, 1450], [1451, 1454, 1450], [1107, 1108, 762], [1107, 761, 759], [757, 1107, 759], [1107, 757, 179], [1107, 179, 760], [1108, 1107, 760], [1110, 1179, 764], [1179, 1110, 762], [1109, 1110, 764], [1110, 1109, 762], [1109, 1107, 762], [1107, 1109, 761], [700, 759, 175], [700, 757, 759], [700, 175, 755], [757, 700, 755], [670, 1573, 1576], [1573, 147, 1576], [1573, 672, 1570], [1573, 670, 672], [1540, 1543, 668], [1543, 670, 668], [670, 1543, 1546], [309, 305, 308], [309, 221, 225], [309, 226, 222], [226, 309, 225], [309, 311, 221], [309, 308, 311], [305, 302, 301], [314, 316, 317], [318, 316, 314], [1092, 737, 266], [260, 261, 219], [261, 260, 262], [261, 731, 219], [731, 261, 733], [261, 263, 733], [261, 262, 263], [265, 268, 266], [737, 265, 266], [265, 737, 264], [265, 264, 263], [268, 265, 263], [269, 272, 270], [272, 269, 271], [279, 319, 661], [319, 279, 331], [285, 287, 288], [212, 669, 671], [212, 209, 669], [686, 212, 320], [212, 686, 213], [212, 673, 320], [673, 212, 671], [297, 300, 223], [294, 297, 223], [669, 291, 671], [291, 294, 671], [291, 669, 288], [287, 284, 286], [284, 287, 285], [330, 285, 665], [319, 330, 665], [330, 332, 285], [1590, 1586, 1587], [46, 1590, 1587], [1590, 1593, 1589], [1586, 1590, 1589], [1590, 46, 457], [1593, 1590, 457], [1586, 1582, 1579], [1582, 1586, 1585], [1579, 1582, 668], [1582, 1585, 668], [461, 502, 1218], [1220, 502, 461], [502, 1217, 1218], [1226, 506, 457], [1224, 459, 457], [506, 1224, 457], [1588, 1592, 1591], [1592, 1595, 1591], [1592, 1588, 1589], [1595, 1592, 1596], [1593, 1592, 1589], [1592, 1593, 1596], [676, 1565, 1568], [674, 1567, 672], [1567, 674, 1564], [1572, 1569, 178], [1569, 1572, 1568], [1565, 1569, 1568], [1556, 148, 1553], [148, 1549, 1553], [1549, 148, 1552], [804, 89, 792], [794, 89, 804], [1700, 1699, 1696], [1697, 1700, 1696], [1699, 1700, 1703], [1700, 1697, 1701], [1700, 1704, 1703], [1704, 1700, 1701], [1690, 1694, 1693], [1694, 1697, 1693], [1698, 1694, 1695], [1697, 1694, 1698], [334, 1079, 1081], [1083, 334, 1081], [1079, 336, 1077], [334, 336, 1079], [336, 998, 1000], [336, 1083, 998], [336, 334, 1083], [17, 342, 12], [342, 998, 12], [392, 1249, 390], [451, 1249, 392], [1249, 451, 1247], [1249, 388, 390], [386, 1249, 1269], [388, 1249, 386], [441, 1260, 1262], [1260, 441, 1258], [1234, 1259, 1257], [1261, 1259, 1238], [439, 42, 39], [437, 439, 39], [439, 1258, 42], [433, 435, 39], [435, 437, 39], [373, 980, 982], [375, 373, 982], [1229, 1267, 1265], [1244, 1229, 1265], [1267, 1229, 1269], [1229, 386, 1269], [819, 422, 420], [1037, 1035, 1043], [244, 1037, 1043], [1329, 533, 531], [533, 1329, 1331], [533, 50, 531], [533, 535, 50], [66, 576, 564], [598, 576, 66], [240, 239, 1033], [240, 1031, 239], [1327, 1329, 57], [438, 36, 51], [438, 491, 436], [491, 438, 51], [438, 436, 39], [36, 438, 39], [493, 440, 442], [36, 440, 493], [440, 39, 442], [440, 36, 39], [485, 487, 48], [466, 485, 48], [485, 466, 483], [430, 485, 483], [485, 430, 432], [487, 485, 432], [1739, 1742, 1738], [1742, 1741, 1738], [1741, 1742, 1745], [1735, 1739, 1738], [1735, 1738, 3], [1732, 1735, 3], [1736, 1735, 1732], [1735, 1736, 1739], [1758, 329, 1167], [1740, 1736, 1737], [1736, 1740, 1739], [999, 1051, 354], [1051, 999, 401], [999, 399, 401], [399, 1049, 401], [1049, 399, 1047], [1001, 999, 354], [1153, 1755, 1758], [1754, 1153, 1757], [1153, 1155, 1757], [1761, 1153, 1758], [1155, 1153, 1761], [1751, 1151, 1754], [1151, 1153, 1754], [1153, 1151, 1755], [1755, 1151, 1752], [1151, 1751, 1748], [1151, 1748, 1749], [1752, 1151, 1749], [1744, 138, 1747], [1744, 1741, 138], [1744, 1747, 3], [1741, 1744, 3], [1784, 1781, 1785], [1788, 1784, 1785], [1760, 1759, 1756], [1756, 1759, 3], [1759, 1762, 3], [1763, 1759, 1760], [1759, 1763, 1762], [1169, 1157, 1764], [1157, 1169, 1767], [1157, 1763, 1764], [1763, 1157, 1767], [1766, 1763, 1767], [1766, 919, 1765], [1766, 1769, 919], [1762, 1766, 1765], [1763, 1766, 1762], [1056, 1054, 353], [918, 1054, 1056], [1054, 918, 926], [24, 1054, 926], [1054, 24, 357], [971, 349, 347], [975, 19, 973], [349, 19, 975], [971, 19, 349], [1044, 368, 366], [25, 1044, 366], [1272, 1044, 142], [142, 1044, 930], [370, 368, 1273], [1275, 370, 1273], [370, 1275, 372], [370, 979, 368], [981, 370, 372], [979, 370, 981], [1048, 928, 930], [979, 977, 366], [977, 979, 20], [977, 20, 975], [841, 1076, 82], [1068, 849, 851], [1398, 1395, 857], [1355, 1353, 109], [900, 1344, 1346], [1349, 900, 1346], [1348, 1349, 902], [1350, 1348, 902], [900, 1348, 1344], [1348, 900, 1349], [1344, 1348, 252], [1348, 1350, 252], [848, 846, 248], [846, 1372, 248], [247, 1370, 243], [1372, 1370, 247], [1003, 348, 350], [348, 999, 350], [999, 348, 22], [348, 17, 22], [348, 346, 17], [391, 993, 389], [993, 391, 393], [1297, 391, 389], [141, 1288, 938], [1288, 1286, 938], [1286, 1284, 938], [936, 1278, 934], [1284, 936, 938], [936, 1284, 1282], [122, 936, 934], [936, 122, 125], [936, 125, 124], [938, 936, 124], [1277, 1279, 374], [374, 1279, 376], [1279, 1281, 376], [946, 1303, 1302], [1303, 946, 1045], [1295, 1297, 389], [1073, 963, 1075], [1073, 30, 963], [1002, 1073, 1075], [30, 1073, 1071], [342, 1073, 1002], [1067, 1734, 1731], [1069, 1067, 1731], [1649, 1648, 1645], [1646, 1649, 1645], [1643, 1642, 1639], [1643, 1646, 1642], [775, 409, 777], [775, 773, 409], [780, 779, 86], [773, 407, 409], [454, 407, 405], [473, 797, 1626], [797, 799, 1626], [795, 797, 473], [799, 797, 773], [409, 411, 777], [411, 779, 777], [779, 411, 413], [411, 450, 448], [450, 411, 409], [411, 448, 39], [413, 411, 39], [1679, 1683, 1682], [1680, 1683, 1679], [1683, 1680, 792], [89, 1683, 792], [394, 396, 1089], [396, 7, 1089], [7, 396, 996], [396, 394, 994], [996, 396, 994], [497, 444, 446], [499, 497, 446], [497, 495, 444], [495, 497, 48], [497, 499, 48], [1248, 429, 369], [429, 810, 369], [429, 808, 810], [808, 429, 427], [410, 412, 39], [67, 565, 66], [565, 67, 416], [67, 418, 416], [418, 429, 416], [427, 418, 420], [429, 418, 427], [535, 1335, 537], [1329, 553, 1331], [615, 553, 1329], [507, 473, 505], [454, 507, 505], [507, 454, 37], [1619, 1618, 1615], [1619, 1622, 1618], [471, 503, 505], [469, 503, 471], [146, 1612, 1609], [1606, 146, 1609], [1603, 146, 1606], [1607, 146, 1603], [146, 1607, 1610], [1607, 1614, 1610], [1614, 49, 467], [467, 49, 48], [49, 465, 48], [1141, 1142, 182], [1142, 1144, 182], [1217, 1142, 1140], [1680, 1677, 790], [1677, 788, 790], [788, 1677, 1674], [1677, 1680, 1676], [1677, 1673, 1674], [1673, 1677, 1676], [742, 651, 649], [651, 194, 649], [1093, 653, 1091], [198, 197, 206], [738, 197, 198], [1444, 1441, 1445], [1438, 1441, 642], [1441, 1444, 642], [1447, 1451, 1450], [644, 1447, 1450], [1444, 1447, 644], [1440, 1434, 202], [204, 1440, 202], [1440, 1443, 1439], [1446, 1443, 204], [1443, 1440, 204], [205, 1449, 1452], [205, 1452, 1455], [1454, 205, 1455], [205, 1454, 1451], [739, 741, 635], [739, 635, 633], [741, 739, 721], [481, 479, 426], [483, 481, 428], [481, 426, 428], [479, 481, 470], [481, 483, 468], [470, 481, 468], [1173, 756, 753], [756, 751, 753], [756, 1104, 751], [478, 458, 1180], [478, 1178, 458], [1179, 478, 1180], [478, 1179, 1177], [1178, 478, 1177], [1113, 1115, 704], [750, 1113, 704], [1111, 1109, 764], [480, 1180, 460], [1182, 480, 460], [480, 1179, 1180], [1179, 480, 1181], [480, 1182, 1181], [1188, 1186, 48], [484, 1188, 48], [1190, 484, 48], [1185, 1116, 1114], [1194, 1192, 48], [1534, 1537, 666], [1531, 1534, 666], [1534, 1538, 1537], [1534, 1531, 1535], [1538, 1534, 1535], [1529, 1525, 1526], [1532, 1529, 1533], [1529, 1530, 1533], [1530, 1529, 1526], [1528, 1532, 1531], [1525, 1528, 664], [1528, 1531, 664], [1529, 1528, 1525], [1528, 1529, 1532], [1599, 1602, 1598], [1602, 1601, 1598], [1602, 461, 463], [1602, 1599, 461], [149, 1513, 1510], [1516, 1513, 149], [1513, 1516, 660], [1513, 660, 658], [1510, 1513, 658], [1521, 1518, 161], [1521, 161, 162], [1524, 1521, 162], [1521, 1524, 1520], [1518, 1515, 157], [1492, 1495, 154], [1496, 1495, 1492], [1499, 1495, 1496], [154, 1495, 654], [1502, 1505, 1501], [1505, 1502, 1506], [1493, 1497, 1496], [1477, 1480, 154], [1487, 1480, 1484], [1481, 1480, 1477], [1480, 1481, 1484], [1484, 1481, 1488], [1467, 152, 1470], [1457, 1461, 1460], [1457, 1460, 1456], [1453, 1457, 1456], [1454, 1457, 1453], [1460, 1459, 1456], [761, 763, 702], [1109, 763, 761], [1111, 763, 1109], [1554, 1550, 1551], [1550, 1554, 1553], [1549, 1550, 1553], [1550, 1549, 1546], [1544, 1540, 1541], [1544, 1543, 1540], [1548, 1544, 1545], [1544, 1541, 1545], [306, 302, 305], [306, 309, 222], [309, 306, 305], [264, 735, 263], [737, 735, 264], [263, 735, 733], [740, 735, 737], [735, 742, 733], [735, 740, 742], [1094, 1096, 1101], [1096, 1094, 270], [269, 267, 266], [267, 1094, 1092], [267, 1092, 266], [267, 269, 270], [1094, 267, 270], [274, 272, 271], [272, 274, 275], [274, 277, 275], [274, 271, 317], [277, 274, 317], [1096, 1098, 1101], [1098, 1096, 270], [289, 287, 286], [292, 289, 318], [289, 316, 318], [316, 289, 286], [293, 297, 294], [291, 293, 294], [282, 284, 285], [332, 282, 285], [282, 281, 284], [282, 332, 331], [279, 282, 331], [281, 282, 279], [1578, 1575, 718], [1573, 1577, 147], [1584, 1149, 1587], [1584, 1148, 1149], [459, 504, 1222], [1224, 504, 459], [1144, 1143, 182], [716, 1143, 718], [182, 1143, 716], [1565, 1561, 1562], [1561, 1565, 676], [1561, 676, 1564], [674, 1561, 1564], [1552, 1555, 672], [1555, 674, 672], [148, 1555, 1552], [1566, 1563, 178], [1569, 1566, 178], [1563, 1566, 1562], [1566, 1565, 1562], [1566, 1569, 1565], [1559, 148, 1556], [1559, 1556, 174], [1559, 1555, 148], [1563, 1559, 174], [1559, 1563, 1562], [1691, 1694, 1690], [1688, 1691, 1687], [1691, 1690, 1687], [1692, 1691, 1688], [1691, 1692, 1695], [1694, 1691, 1695], [338, 1002, 1077], [336, 338, 1077], [338, 336, 1000], [344, 17, 18], [344, 342, 17], [340, 342, 1002], [342, 340, 998], [1259, 1236, 1238], [1236, 1259, 1234], [1237, 1235, 379], [980, 371, 369], [373, 371, 980], [371, 1248, 369], [371, 373, 1248], [1253, 1251, 375], [1251, 373, 375], [373, 1251, 1248], [379, 377, 984], [377, 375, 984], [1228, 1253, 375], [384, 1231, 1245], [386, 1231, 384], [1229, 1231, 386], [425, 427, 420], [422, 425, 420], [80, 831, 587], [831, 80, 838], [10, 15, 978], [10, 341, 15], [341, 10, 974], [1009, 1019, 1387], [1005, 1369, 100], [1371, 1009, 1387], [579, 581, 66], [581, 579, 1005], [568, 566, 1037], [850, 848, 248], [597, 576, 598], [62, 240, 1033], [240, 62, 1031], [516, 57, 548], [565, 614, 66], [1734, 1733, 1730], [1733, 1736, 1732], [1733, 1734, 1737], [1736, 1733, 1737], [1730, 1733, 1729], [1733, 1732, 1729], [137, 1166, 1168], [1166, 1755, 1168], [1164, 1166, 323], [1166, 137, 323], [1755, 1166, 1758], [1166, 329, 1758], [1163, 954, 956], [1743, 1740, 137], [1743, 1742, 1739], [1740, 1743, 1739], [1051, 356, 354], [1049, 403, 401], [403, 1051, 401], [403, 1049, 950], [969, 1061, 1059], [1061, 1003, 1059], [1061, 348, 1003], [27, 399, 397], [399, 27, 1047], [1045, 27, 397], [1047, 27, 1045], [399, 997, 397], [995, 997, 22], [997, 995, 397], [997, 999, 22], [997, 399, 999], [999, 23, 350], [1001, 23, 999], [23, 1003, 350], [352, 1001, 354], [352, 23, 1001], [923, 1787, 1790], [1784, 1787, 923], [1787, 1784, 1788], [1787, 1788, 1791], [1790, 1787, 1791], [134, 1784, 923], [134, 923, 1783], [1780, 134, 1783], [134, 1780, 1781], [1784, 134, 1781], [960, 1767, 1770], [960, 1766, 1767], [1766, 960, 1769], [1773, 960, 1770], [960, 1773, 1772], [1769, 960, 1772], [918, 118, 926], [918, 105, 861], [105, 918, 1056], [105, 859, 861], [971, 1058, 1056], [1058, 105, 1056], [105, 1058, 968], [33, 1398, 859], [105, 33, 859], [33, 105, 968], [33, 1395, 1398], [891, 116, 889], [116, 891, 117], [119, 116, 922], [116, 117, 922], [112, 1363, 113], [885, 112, 113], [873, 875, 94], [867, 869, 94], [865, 858, 863], [1362, 869, 867], [19, 351, 973], [351, 19, 971], [351, 353, 973], [351, 1056, 353], [351, 971, 1056], [1270, 1044, 1272], [1044, 1270, 368], [368, 1270, 1273], [1046, 1048, 930], [1044, 1046, 930], [1046, 1044, 25], [360, 24, 928], [1048, 360, 928], [24, 360, 357], [339, 341, 974], [15, 343, 14], [341, 343, 15], [962, 1076, 841], [31, 345, 14], [343, 31, 14], [31, 1064, 966], [345, 31, 966], [92, 847, 845], [847, 962, 845], [1070, 849, 1068], [1070, 847, 849], [1393, 95, 94], [849, 95, 851], [31, 1066, 1064], [1066, 1068, 851], [1066, 31, 1068], [1351, 1350, 902], [1353, 1351, 109], [1351, 1349, 109], [1349, 1351, 902], [860, 96, 863], [1354, 96, 860], [96, 865, 863], [1350, 1352, 860], [1352, 1354, 860], [906, 1354, 1355], [906, 1355, 1357], [1299, 391, 1297], [381, 987, 380], [987, 381, 383], [1290, 940, 1292], [940, 1290, 141], [1290, 1288, 141], [1281, 1283, 378], [378, 1283, 380], [1283, 1285, 380], [1280, 936, 1282], [936, 1280, 1278], [1271, 395, 393], [395, 1271, 1045], [1271, 1303, 1045], [1296, 942, 1298], [1296, 1294, 942], [387, 1295, 389], [387, 389, 991], [1295, 387, 1293], [387, 385, 1293], [387, 991, 989], [385, 387, 989], [1065, 1740, 1737], [1734, 1065, 1737], [1067, 1065, 1734], [137, 1065, 1063], [1740, 1065, 137], [32, 1067, 1069], [32, 344, 18], [32, 1065, 1067], [346, 32, 18], [1648, 144, 1651], [1649, 144, 1648], [144, 1654, 1651], [1654, 144, 1657], [1650, 1649, 1646], [1636, 1640, 1639], [1640, 1643, 1639], [452, 450, 409], [407, 452, 409], [452, 407, 454], [452, 454, 505], [503, 452, 505], [452, 503, 450], [475, 795, 473], [507, 475, 473], [769, 37, 405], [419, 451, 453], [785, 419, 787], [40, 413, 39], [415, 40, 39], [86, 783, 784], [1683, 1686, 1682], [1686, 1685, 1682], [1685, 1686, 1689], [1689, 1686, 794], [1686, 89, 794], [1686, 1683, 89], [429, 431, 416], [431, 433, 39], [416, 431, 39], [38, 414, 39], [412, 38, 39], [569, 819, 420], [815, 569, 571], [614, 563, 616], [563, 614, 565], [563, 416, 414], [563, 565, 416], [617, 1333, 1331], [1333, 1335, 535], [1333, 533, 1331], [533, 1333, 535], [1335, 1337, 537], [1332, 617, 1331], [553, 1332, 1331], [1620, 1617, 467], [469, 1620, 467], [1622, 1623, 1626], [1619, 1623, 1622], [1620, 1623, 1619], [1623, 471, 1626], [1623, 469, 471], [1623, 1620, 469], [501, 503, 469], [499, 501, 467], [501, 469, 467], [501, 499, 448], [450, 501, 448], [503, 501, 450], [1620, 1616, 1617], [1616, 1620, 1619], [1612, 1616, 1615], [1616, 1619, 1615], [1601, 1604, 1600], [1600, 1604, 1603], [1604, 1607, 1603], [1219, 1142, 1217], [502, 1219, 1217], [1219, 502, 1220], [1136, 1213, 1138], [651, 744, 1091], [744, 651, 742], [653, 746, 1091], [746, 651, 1091], [651, 746, 194], [1102, 1093, 1091], [744, 1102, 1091], [1102, 744, 742], [1093, 1102, 1095], [197, 657, 206], [1103, 659, 1099], [206, 659, 661], [659, 1103, 1101], [659, 1101, 661], [657, 659, 206], [659, 657, 1099], [1415, 1419, 1418], [1439, 1442, 1438], [1442, 1441, 1438], [1441, 1442, 1445], [1443, 1442, 1439], [1442, 1446, 1445], [1442, 1443, 1446], [1440, 1437, 1434], [1428, 1425, 202], [1428, 1424, 1425], [1432, 640, 638], [1449, 1448, 1445], [205, 1448, 1449], [1448, 1444, 1445], [1448, 1447, 1444], [1447, 1448, 1451], [1448, 205, 1451], [218, 633, 719], [218, 739, 633], [721, 218, 719], [739, 218, 721], [1106, 756, 1173], [758, 1106, 1175], [1106, 1173, 1175], [756, 1106, 1104], [1104, 1106, 179], [1106, 758, 179], [1113, 752, 1114], [752, 754, 1114], [752, 1113, 750], [1111, 752, 750], [765, 750, 702], [765, 1111, 750], [763, 765, 702], [765, 763, 1111], [766, 1111, 764], [1181, 766, 764], [494, 1206, 48], [492, 1202, 48], [708, 1125, 710], [1125, 708, 1123], [1131, 712, 710], [1192, 486, 48], [486, 1190, 48], [1187, 1116, 1185], [1187, 1188, 484], [1196, 488, 48], [488, 1194, 48], [1117, 1119, 706], [157, 1512, 1509], [1515, 1512, 157], [1521, 1517, 1518], [1517, 1514, 1518], [1517, 1521, 1520], [149, 1517, 1520], [1517, 149, 1510], [1514, 1517, 1510], [1507, 1514, 1510], [1507, 1510, 658], [1504, 1507, 658], [1498, 1502, 1501], [1495, 1498, 654], [1498, 1495, 1499], [1502, 1498, 1499], [1498, 656, 654], [1498, 1501, 656], [1503, 157, 1506], [1502, 1503, 1506], [1503, 1502, 1499], [1497, 1494, 157], [1494, 1493, 1490], [1494, 1497, 1493], [1483, 1480, 1487], [1483, 1486, 154], [1480, 1483, 154], [1482, 1479, 153], [1461, 1464, 1460], [1467, 1464, 152], [152, 1464, 204], [1464, 1461, 204], [1457, 1458, 1461], [204, 1458, 1455], [1461, 1458, 204], [1458, 1454, 1455], [1458, 1457, 1454], [1479, 1476, 152], [1466, 1467, 1470], [648, 1468, 154], [1478, 1481, 1477], [1482, 1478, 1479], [1478, 1482, 1481], [1544, 1547, 1543], [1543, 1547, 1546], [1547, 1550, 1546], [1550, 1547, 1551], [1547, 1548, 1551], [1547, 1544, 1548], [299, 303, 300], [300, 303, 222], [303, 306, 222], [306, 303, 302], [298, 318, 301], [302, 298, 301], [303, 298, 302], [298, 303, 299], [1090, 737, 1092], [1090, 740, 737], [273, 272, 275], [272, 273, 270], [273, 1098, 270], [296, 293, 292], [296, 299, 300], [297, 296, 300], [293, 296, 297], [290, 289, 292], [293, 290, 292], [287, 290, 288], [289, 290, 287], [290, 291, 288], [290, 293, 291], [278, 281, 279], [277, 278, 275], [280, 277, 317], [280, 278, 277], [278, 280, 281], [678, 1574, 1570], [1574, 1573, 1570], [1574, 1577, 1573], [1578, 1574, 1575], [1574, 1578, 680], [1577, 1574, 680], [1571, 1574, 678], [1574, 1571, 1575], [1580, 1577, 680], [1584, 1580, 680], [147, 1580, 1583], [1577, 1580, 147], [1583, 1580, 1587], [1580, 1584, 1587], [1148, 1171, 1149], [1171, 46, 1587], [1149, 1171, 1587], [1147, 1578, 718], [1147, 1148, 1584], [504, 1221, 1222], [1142, 1221, 1144], [1219, 1221, 1142], [1561, 1558, 1562], [1558, 1561, 674], [1555, 1558, 674], [1558, 1559, 1562], [1559, 1558, 1555], [344, 965, 342], [1073, 965, 1071], [965, 1073, 342], [965, 1069, 1071], [965, 32, 1069], [32, 965, 344], [13, 338, 1000], [998, 13, 1000], [340, 13, 998], [338, 13, 1002], [13, 340, 1002], [1228, 1255, 1253], [1235, 1233, 379], [1233, 377, 379], [439, 1256, 1258], [1256, 439, 437], [1254, 1256, 437], [431, 1246, 433], [1246, 429, 1248], [1246, 431, 429], [435, 1252, 437], [1252, 1254, 437], [823, 41, 422], [41, 425, 422], [821, 422, 819], [821, 823, 422], [806, 808, 427], [425, 806, 427], [591, 831, 838], [811, 834, 836], [834, 811, 832], [101, 841, 82], [835, 101, 82], [101, 878, 841], [878, 101, 100], [101, 1005, 100], [808, 76, 810], [73, 76, 808], [976, 10, 978], [10, 976, 974], [66, 585, 587], [585, 101, 587], [101, 585, 1005], [878, 843, 841], [843, 878, 92], [843, 92, 845], [962, 843, 845], [843, 962, 841], [876, 1371, 92], [876, 878, 100], [878, 876, 92], [1369, 876, 100], [1371, 874, 1009], [874, 876, 1369], [876, 874, 1371], [1373, 1371, 1387], [1371, 1373, 92], [1373, 1387, 94], [95, 1373, 94], [1373, 95, 849], [1373, 847, 92], [847, 1373, 849], [1368, 1370, 840], [1368, 244, 243], [1370, 1368, 243], [68, 1010, 573], [579, 1018, 1005], [1035, 65, 564], [65, 66, 564], [65, 566, 66], [1037, 65, 1035], [566, 65, 1037], [854, 852, 248], [852, 850, 248], [562, 1035, 564], [62, 536, 1031], [254, 1029, 532], [530, 254, 532], [1027, 254, 1025], [254, 256, 1025], [518, 520, 57], [516, 518, 57], [518, 256, 520], [256, 518, 516], [546, 514, 548], [514, 516, 548], [1321, 1323, 57], [1319, 530, 532], [530, 1319, 57], [1319, 1321, 57], [1330, 614, 616], [615, 1330, 616], [1330, 615, 1329], [1327, 613, 1329], [613, 1330, 1329], [1330, 613, 614], [326, 1166, 1164], [1166, 326, 329], [1167, 1165, 956], [1165, 1163, 956], [329, 1165, 1167], [1163, 1165, 329], [1163, 1161, 954], [326, 1162, 325], [1745, 1746, 1749], [1746, 137, 1749], [1746, 1743, 137], [1742, 1746, 1745], [1743, 1746, 1742], [403, 358, 1051], [34, 323, 1063], [1061, 34, 1063], [34, 1061, 969], [1003, 1158, 1059], [324, 1158, 1057], [1150, 352, 354], [1152, 1150, 354], [1150, 1152, 1057], [1150, 1158, 1003], [1158, 1150, 1057], [23, 1150, 1003], [352, 1150, 23], [118, 920, 926], [920, 119, 922], [920, 116, 119], [920, 928, 926], [115, 918, 881], [115, 118, 918], [116, 115, 885], [115, 920, 118], [920, 115, 116], [1395, 1394, 857], [1394, 103, 857], [1058, 1060, 968], [1060, 33, 968], [1060, 1058, 971], [1060, 347, 966], [1060, 971, 347], [33, 1062, 1395], [1395, 1062, 1392], [1392, 1062, 966], [1062, 1060, 966], [1060, 1062, 33], [116, 887, 889], [887, 116, 885], [887, 113, 889], [887, 885, 113], [112, 1365, 1363], [1396, 1393, 94], [875, 1396, 94], [1399, 1396, 875], [877, 1399, 875], [869, 871, 94], [871, 869, 97], [871, 873, 94], [873, 871, 97], [865, 856, 858], [858, 856, 248], [856, 854, 248], [1360, 1362, 867], [364, 1046, 25], [1046, 364, 1048], [364, 25, 366], [977, 364, 366], [364, 977, 975], [1054, 355, 353], [362, 360, 1048], [362, 364, 975], [364, 362, 1048], [9, 339, 974], [1076, 839, 82], [83, 839, 1076], [839, 835, 82], [835, 839, 836], [839, 83, 836], [335, 1076, 337], [837, 83, 1076], [83, 837, 836], [964, 341, 1072], [1070, 964, 1072], [964, 343, 341], [964, 1070, 1068], [31, 964, 1068], [964, 31, 343], [29, 1070, 1072], [1070, 29, 847], [962, 29, 1072], [847, 29, 962], [904, 1351, 1353], [1351, 904, 1350], [904, 1352, 1350], [904, 1353, 1355], [1354, 904, 1355], [1352, 904, 1354], [1301, 1271, 393], [391, 1301, 393], [1299, 1301, 391], [1289, 1291, 383], [381, 1289, 383], [1065, 967, 1063], [348, 967, 346], [967, 32, 346], [32, 967, 1065], [967, 1061, 1063], [1061, 967, 348], [144, 1658, 1657], [1643, 1647, 1646], [1647, 1650, 1646], [1650, 1647, 772], [1650, 1653, 1649], [145, 1637, 1636], [1637, 1640, 1636], [52, 507, 37], [52, 475, 507], [84, 797, 795], [769, 84, 37], [421, 419, 453], [455, 421, 453], [421, 455, 423], [421, 791, 789], [791, 421, 423], [787, 421, 789], [419, 421, 787], [417, 419, 785], [783, 417, 785], [417, 783, 415], [449, 417, 39], [417, 415, 39], [451, 417, 449], [419, 417, 451], [781, 783, 86], [783, 781, 415], [781, 40, 415], [40, 781, 413], [779, 781, 86], [781, 779, 413], [1343, 38, 412], [1343, 1305, 61], [38, 1343, 414], [1305, 1343, 410], [1343, 412, 410], [563, 1343, 61], [1343, 563, 414], [567, 66, 587], [569, 567, 587], [567, 67, 66], [567, 569, 420], [418, 567, 420], [567, 418, 67], [569, 817, 819], [815, 817, 569], [817, 75, 819], [817, 71, 807], [71, 817, 815], [539, 1339, 1341], [1339, 539, 537], [1337, 1339, 537], [557, 1337, 1335], [1613, 146, 1610], [1616, 1613, 1617], [146, 1613, 1612], [1613, 1616, 1612], [1613, 1614, 1617], [1614, 1613, 1610], [1607, 1611, 1614], [1604, 1611, 1607], [1611, 49, 1614], [1213, 498, 1214], [1214, 498, 48], [498, 1212, 48], [712, 1135, 714], [1135, 1137, 714], [1136, 1211, 1213], [1211, 498, 1213], [498, 1211, 1212], [1211, 1134, 1209], [1134, 1211, 1136], [746, 748, 194], [194, 748, 736], [748, 738, 736], [748, 197, 738], [197, 748, 653], [748, 746, 653], [1100, 1102, 742], [740, 1100, 742], [1094, 1100, 1092], [1100, 1090, 1092], [1090, 1100, 740], [655, 1093, 1095], [1093, 655, 653], [655, 197, 653], [1103, 1097, 1095], [1097, 655, 1095], [1097, 1103, 1099], [657, 1097, 1099], [1097, 657, 197], [655, 1097, 197], [1419, 1422, 1418], [1425, 1422, 202], [1422, 1419, 202], [1416, 1413, 202], [1419, 1416, 202], [1415, 1416, 1419], [1412, 1409, 1413], [1416, 1412, 1413], [1412, 1416, 1415], [1412, 1415, 1411], [1408, 1412, 1411], [1409, 1412, 1408], [1433, 1430, 1434], [1437, 1433, 1434], [1434, 1431, 202], [1431, 1428, 202], [1430, 1431, 1434], [1427, 1424, 1428], [1427, 1431, 1430], [1431, 1427, 1428], [1432, 1435, 640], [640, 1435, 642], [1435, 1438, 642], [1435, 1439, 1438], [752, 1112, 754], [754, 1112, 1183], [1112, 752, 1111], [766, 1112, 1111], [1112, 1181, 1183], [1112, 766, 1181], [492, 1204, 1203], [1204, 492, 48], [1206, 1204, 48], [1207, 496, 1209], [1134, 1207, 1209], [1207, 1134, 1132], [1205, 1207, 1132], [1205, 1206, 494], [1207, 1205, 494], [45, 1200, 48], [1202, 45, 48], [1128, 1201, 1203], [1201, 492, 1203], [1201, 1202, 492], [1201, 1128, 1126], [1201, 45, 1202], [1125, 1127, 710], [1200, 1198, 48], [1190, 1189, 484], [1189, 1187, 484], [486, 1189, 1190], [1505, 1508, 1504], [1508, 1507, 1504], [1500, 1497, 157], [1503, 1500, 157], [1497, 1500, 1496], [1500, 1499, 1496], [1500, 1503, 1499], [157, 1491, 153], [1494, 1491, 157], [153, 1491, 1488], [1491, 1487, 1488], [1487, 1491, 1490], [1491, 1494, 1490], [1485, 153, 1488], [1485, 1482, 153], [1481, 1485, 1488], [1482, 1485, 1481], [152, 1473, 1470], [1476, 1473, 152], [1469, 1466, 1470], [1473, 1469, 1470], [1468, 1469, 1472], [1469, 1476, 1472], [1469, 1473, 1476], [1466, 1463, 1467], [1464, 1463, 1460], [1463, 1464, 1467], [1463, 1466, 1462], [1463, 1459, 1460], [1459, 1463, 1462], [150, 1468, 1472], [295, 298, 299], [295, 296, 292], [296, 295, 299], [295, 292, 318], [298, 295, 318], [1098, 276, 1101], [273, 276, 1098], [1101, 276, 661], [276, 279, 661], [276, 273, 275], [278, 276, 275], [276, 278, 279], [316, 283, 317], [283, 280, 317], [283, 316, 286], [284, 283, 286], [281, 283, 284], [280, 283, 281], [1171, 1227, 46], [46, 1227, 457], [1227, 1226, 457], [1223, 1224, 506], [1223, 504, 1224], [1223, 1221, 504], [1223, 1146, 1144], [1221, 1223, 1144], [1225, 1171, 1148], [1146, 1225, 1148], [1223, 1225, 1146], [1226, 1225, 506], [1225, 1223, 506], [1145, 1147, 718], [1143, 1145, 718], [1147, 1581, 1578], [1581, 1147, 1584], [1578, 1581, 680], [1232, 1234, 1257], [1255, 1232, 1257], [1232, 1255, 1228], [1233, 1230, 377], [377, 1230, 375], [1230, 1228, 375], [1250, 1252, 435], [1250, 435, 433], [1246, 1250, 433], [72, 75, 823], [821, 72, 823], [75, 72, 819], [72, 821, 819], [829, 806, 425], [41, 829, 425], [829, 73, 808], [806, 829, 808], [73, 829, 827], [829, 41, 827], [832, 70, 838], [70, 591, 838], [70, 832, 807], [591, 70, 571], [569, 589, 571], [589, 591, 571], [589, 569, 587], [831, 589, 587], [591, 589, 831], [81, 832, 838], [834, 81, 838], [81, 834, 832], [833, 834, 838], [80, 833, 838], [833, 101, 835], [833, 80, 587], [101, 833, 587], [826, 76, 75], [812, 1088, 810], [76, 812, 810], [75, 825, 823], [76, 825, 75], [41, 825, 827], [825, 41, 823], [825, 73, 827], [825, 76, 73], [367, 978, 369], [810, 367, 369], [1088, 367, 810], [872, 1019, 1009], [874, 872, 1009], [1386, 872, 1369], [872, 874, 1369], [1007, 1369, 1005], [1007, 1386, 1369], [1018, 1007, 1005], [1007, 1018, 1386], [583, 585, 66], [585, 583, 1005], [1010, 1012, 573], [1012, 575, 573], [842, 1370, 1372], [846, 844, 1372], [1017, 1019, 870], [1382, 1017, 870], [1018, 577, 1016], [577, 1018, 579], [577, 579, 66], [566, 577, 66], [577, 566, 568], [575, 577, 568], [1004, 1006, 1010], [1006, 1004, 258], [68, 1004, 1010], [1004, 68, 258], [862, 842, 90], [1370, 862, 840], [842, 862, 1370], [68, 257, 258], [1368, 257, 244], [257, 1368, 258], [257, 1037, 244], [852, 93, 850], [93, 852, 854], [850, 93, 848], [93, 1379, 848], [93, 867, 94], [856, 93, 854], [93, 865, 867], [93, 856, 865], [256, 522, 520], [520, 522, 57], [254, 526, 524], [524, 526, 57], [236, 1027, 1029], [510, 255, 228], [1021, 228, 1042], [1021, 510, 228], [1021, 256, 516], [514, 1021, 516], [1158, 1160, 1059], [1160, 1158, 324], [1053, 356, 1051], [358, 1053, 1051], [1053, 358, 1154], [358, 139, 1154], [1406, 139, 1156], [139, 1404, 1154], [1404, 139, 1406], [322, 1162, 323], [34, 322, 323], [322, 34, 969], [1055, 1053, 1154], [1053, 1055, 356], [1404, 1055, 1154], [356, 1055, 354], [1055, 1152, 354], [883, 115, 881], [115, 883, 885], [1347, 883, 881], [883, 112, 885], [883, 1347, 112], [912, 1362, 1363], [1365, 912, 1363], [1364, 1366, 97], [912, 1364, 1362], [1364, 912, 1365], [869, 1364, 97], [1362, 1364, 869], [1345, 877, 875], [873, 1345, 875], [1366, 1345, 97], [1345, 873, 97], [1367, 1365, 112], [1347, 1367, 112], [1398, 1397, 859], [1397, 1398, 857], [103, 1397, 857], [1394, 1397, 103], [859, 104, 861], [1401, 104, 859], [879, 104, 1401], [104, 879, 861], [1358, 908, 1359], [96, 1358, 865], [865, 1358, 867], [1358, 1360, 867], [1362, 910, 1363], [1363, 910, 1361], [1360, 910, 1362], [1361, 910, 1359], [1358, 910, 1360], [910, 1358, 1359], [1052, 1054, 357], [1052, 355, 1054], [362, 1050, 360], [1052, 1050, 355], [355, 1050, 353], [360, 1050, 357], [1050, 1052, 357], [353, 1050, 975], [1050, 362, 975], [9, 972, 337], [972, 9, 974], [972, 335, 337], [335, 972, 974], [9, 970, 339], [341, 970, 1072], [339, 970, 341], [1076, 970, 337], [970, 9, 337], [335, 1078, 1076], [1078, 335, 333], [1078, 837, 1076], [976, 363, 974], [363, 361, 974], [361, 363, 1084], [818, 820, 75], [1390, 1388, 95], [1390, 95, 1393], [1389, 1066, 851], [1389, 1392, 1064], [1066, 1389, 1064], [1287, 381, 380], [1285, 1287, 380], [1661, 1660, 1657], [1658, 1661, 1657], [1661, 1664, 1660], [1655, 1658, 144], [1640, 1644, 1643], [1644, 1647, 1643], [774, 776, 1656], [1653, 774, 1656], [774, 1650, 772], [774, 1653, 1650], [774, 799, 773], [1625, 1628, 1624], [1628, 1627, 1624], [1628, 145, 1627], [767, 84, 795], [475, 767, 795], [52, 767, 475], [767, 52, 37], [84, 767, 37], [797, 771, 773], [84, 771, 797], [771, 84, 769], [771, 769, 405], [407, 771, 405], [771, 407, 773], [1333, 619, 1335], [1334, 1333, 617], [557, 1338, 1337], [588, 1332, 553], [563, 588, 616], [588, 615, 616], [588, 553, 615], [1332, 618, 617], [588, 618, 1332], [561, 618, 563], [618, 588, 563], [561, 622, 620], [1339, 559, 1341], [465, 1605, 463], [1605, 1602, 463], [1602, 1605, 1601], [1605, 1604, 1601], [496, 1210, 1209], [1212, 1210, 48], [1210, 496, 48], [1208, 494, 48], [496, 1208, 48], [1208, 1207, 494], [1207, 1208, 496], [1131, 181, 712], [181, 1131, 1132], [1134, 181, 1132], [1133, 1135, 712], [181, 1133, 712], [1133, 181, 1134], [1422, 1421, 1418], [1424, 1421, 1425], [1421, 1422, 1425], [1436, 1433, 1437], [1436, 1440, 1439], [1436, 1437, 1440], [1435, 1436, 1439], [1433, 1436, 1432], [1436, 1435, 1432], [1421, 1417, 1418], [1417, 1421, 1420], [634, 1417, 636], [1417, 1420, 636], [1420, 1423, 636], [1129, 1131, 710], [1127, 1129, 710], [45, 1199, 1200], [1201, 1199, 45], [1199, 1201, 1126], [1197, 1199, 1126], [490, 1198, 1197], [490, 1196, 48], [1198, 490, 48], [1187, 1118, 1116], [1189, 1118, 1187], [1195, 488, 1196], [490, 1195, 1196], [1195, 490, 1197], [1124, 1197, 1126], [1124, 1195, 1197], [1195, 1124, 1122], [1121, 708, 706], [708, 1121, 1123], [1119, 1121, 706], [1191, 1118, 1189], [1191, 486, 1192], [1191, 1189, 486], [158, 1512, 1515], [1508, 158, 1515], [1512, 158, 1509], [158, 1505, 1509], [158, 1508, 1505], [1507, 1511, 1514], [1508, 1511, 1507], [1511, 1508, 1515], [1511, 1515, 1518], [1514, 1511, 1518], [1466, 1465, 1462], [1469, 1465, 1466], [1465, 1469, 1468], [1465, 1459, 1462], [1465, 1468, 648], [1465, 648, 1456], [1459, 1465, 1456], [1475, 150, 1472], [150, 1475, 1478], [1478, 1475, 1479], [1475, 1476, 1479], [1476, 1475, 1472], [1474, 1477, 154], [1468, 1474, 154], [1474, 1478, 1477], [1474, 150, 1478], [1105, 1584, 680], [1581, 1105, 680], [1105, 1581, 1584], [71, 805, 807], [805, 70, 807], [70, 805, 571], [805, 815, 571], [805, 71, 815], [1384, 872, 1386], [1018, 1384, 1386], [1019, 1384, 870], [872, 1384, 1019], [1384, 1018, 1016], [1384, 1382, 870], [1382, 1384, 1016], [69, 581, 1005], [583, 69, 1005], [581, 69, 66], [69, 583, 66], [1012, 1014, 575], [577, 1014, 1016], [1014, 577, 575], [1014, 1382, 1016], [1382, 1014, 1380], [1014, 1012, 1380], [1375, 842, 1372], [842, 1375, 90], [844, 1375, 1372], [1375, 844, 846], [1383, 1381, 94], [1381, 93, 94], [93, 1381, 1379], [1019, 91, 1387], [1017, 91, 1019], [868, 1382, 1380], [868, 1017, 1382], [99, 866, 1380], [99, 1012, 1010], [1012, 99, 1380], [1374, 1368, 840], [862, 1374, 840], [1368, 1374, 258], [1374, 1006, 258], [570, 568, 1037], [257, 570, 1037], [570, 257, 68], [570, 68, 573], [575, 570, 573], [570, 575, 568], [594, 560, 562], [560, 62, 1033], [1035, 560, 1033], [562, 560, 1035], [56, 522, 256], [56, 254, 524], [254, 56, 256], [56, 524, 57], [522, 56, 57], [528, 530, 57], [526, 528, 57], [528, 254, 530], [528, 526, 254], [253, 254, 1027], [236, 253, 1027], [254, 253, 1029], [253, 236, 1029], [544, 688, 686], [544, 546, 688], [684, 540, 686], [1023, 1021, 1042], [231, 1023, 1042], [1025, 1023, 231], [614, 586, 66], [586, 612, 66], [1325, 1327, 57], [1323, 1325, 57], [534, 1315, 532], [1031, 534, 532], [536, 534, 1031], [1317, 1319, 532], [1315, 1317, 532], [1313, 534, 536], [534, 1313, 1315], [608, 582, 66], [1161, 1407, 954], [1407, 952, 954], [321, 969, 1059], [1160, 321, 1059], [321, 322, 969], [1162, 136, 325], [136, 1160, 324], [1160, 136, 1162], [327, 136, 324], [328, 1163, 329], [136, 328, 325], [328, 136, 327], [327, 1405, 1161], [1405, 1407, 1161], [1403, 324, 1057], [1403, 327, 324], [1403, 1405, 327], [139, 28, 1156], [28, 139, 358], [28, 950, 1156], [28, 403, 950], [28, 358, 403], [914, 1364, 1365], [1364, 914, 1366], [1367, 914, 1365], [914, 1367, 1366], [1367, 916, 1366], [916, 1345, 1366], [916, 1367, 1347], [916, 1347, 881], [1345, 916, 881], [1400, 1401, 859], [1397, 1400, 859], [879, 1400, 1399], [1400, 879, 1401], [877, 98, 1399], [98, 879, 1399], [98, 1345, 881], [1345, 98, 877], [879, 98, 861], [98, 918, 861], [918, 98, 881], [908, 1356, 1357], [1358, 1356, 908], [1356, 906, 1357], [906, 1356, 1354], [1356, 96, 1354], [1356, 1358, 96], [1074, 962, 1072], [970, 1074, 1072], [962, 1074, 1076], [1074, 970, 1076], [365, 367, 1088], [365, 976, 978], [367, 365, 978], [830, 812, 76], [820, 822, 75], [822, 78, 75], [826, 824, 1084], [824, 361, 1084], [824, 78, 361], [824, 826, 75], [78, 824, 75], [818, 4, 820], [74, 817, 807], [817, 74, 75], [74, 818, 75], [102, 1389, 851], [95, 102, 851], [1388, 102, 95], [855, 1390, 1391], [855, 1391, 1392], [1389, 855, 1392], [26, 1287, 1289], [26, 1289, 381], [1287, 26, 381], [1662, 778, 780], [1662, 1661, 1658], [1653, 1652, 1649], [1652, 144, 1649], [1652, 1655, 144], [1652, 1653, 1656], [1655, 1652, 1656], [1637, 1641, 1640], [1641, 1644, 1640], [1644, 85, 1647], [1628, 1631, 145], [619, 555, 620], [555, 619, 1333], [1334, 555, 1333], [590, 561, 620], [590, 618, 561], [555, 590, 620], [590, 555, 1334], [590, 1334, 617], [618, 590, 617], [64, 622, 561], [64, 1338, 557], [1338, 64, 561], [622, 1336, 620], [619, 1336, 1335], [1336, 619, 620], [621, 557, 1335], [1336, 621, 1335], [621, 1336, 622], [621, 64, 557], [64, 621, 622], [1341, 1342, 61], [559, 1342, 1341], [1342, 559, 561], [1342, 563, 61], [1342, 561, 563], [1340, 559, 1339], [1340, 1338, 561], [559, 1340, 561], [1608, 1605, 465], [49, 1608, 465], [1611, 1608, 49], [1608, 1611, 1604], [1605, 1608, 1604], [203, 1421, 1424], [1421, 203, 1420], [203, 1423, 1420], [1427, 203, 1424], [1423, 203, 1427], [1414, 634, 1411], [1414, 1417, 634], [1415, 1414, 1411], [1414, 1415, 1418], [1417, 1414, 1418], [1433, 1429, 1430], [1429, 1433, 1432], [1429, 1432, 638], [1130, 1128, 1203], [1205, 1130, 1203], [1130, 1205, 1132], [1195, 1193, 488], [1193, 1195, 1122], [488, 1193, 1194], [180, 1124, 1123], [1124, 180, 1122], [180, 1121, 1122], [1121, 180, 1123], [1191, 1120, 1118], [1193, 1120, 1191], [1120, 1193, 1122], [150, 1471, 1468], [1471, 1474, 1468], [1474, 1471, 150], [1375, 1377, 90], [1377, 1379, 1011], [1377, 1375, 846], [1377, 846, 848], [1379, 1377, 848], [1385, 1017, 1383], [1385, 91, 1017], [1385, 1383, 94], [1387, 1385, 94], [91, 1385, 1387], [866, 1013, 1380], [1013, 868, 1380], [1013, 866, 1011], [1379, 1013, 1011], [1381, 1013, 1379], [1374, 1376, 1006], [1376, 1374, 862], [1008, 862, 90], [1377, 1008, 90], [1008, 1376, 862], [1376, 1008, 864], [864, 1008, 1011], [1008, 1377, 1011], [1006, 1378, 1010], [1378, 99, 1010], [1376, 1378, 1006], [1378, 1376, 864], [99, 1378, 866], [866, 1378, 1011], [1378, 864, 1011], [560, 572, 62], [538, 536, 62], [512, 544, 510], [512, 1021, 514], [1021, 512, 510], [512, 514, 546], [544, 512, 546], [255, 508, 682], [510, 508, 255], [542, 544, 686], [540, 542, 686], [544, 542, 510], [542, 508, 510], [508, 542, 540], [256, 232, 1025], [232, 1023, 1025], [1021, 232, 256], [1023, 232, 1021], [551, 613, 1327], [613, 551, 614], [551, 586, 614], [1325, 611, 1327], [611, 586, 1327], [586, 611, 612], [60, 1325, 1323], [1311, 1313, 536], [601, 1317, 1315], [608, 1322, 582], [1159, 1406, 952], [1407, 1159, 952], [1159, 1404, 1406], [1405, 1159, 1407], [1159, 1405, 1404], [1152, 1402, 1057], [1402, 1403, 1057], [1055, 1402, 1152], [1402, 1055, 1404], [812, 814, 1088], [830, 814, 812], [814, 365, 1088], [5, 363, 976], [365, 5, 976], [814, 5, 365], [5, 814, 830], [826, 828, 76], [828, 826, 1084], [363, 828, 1084], [335, 1082, 333], [1082, 335, 974], [361, 1082, 974], [1080, 1078, 333], [1082, 1080, 333], [1080, 1082, 4], [1078, 813, 837], [1080, 813, 1078], [813, 1080, 4], [813, 811, 836], [837, 813, 836], [809, 74, 807], [74, 809, 811], [832, 809, 807], [811, 809, 832], [853, 102, 1388], [102, 853, 1389], [853, 855, 1389], [1390, 853, 1388], [855, 853, 1390], [1665, 1668, 1664], [1661, 1665, 1664], [1662, 1665, 1661], [1665, 1662, 780], [1665, 780, 87], [1668, 1665, 87], [1659, 1662, 1658], [1659, 1655, 1656], [1655, 1659, 1658], [776, 1659, 1656], [778, 1659, 776], [1662, 1659, 778], [1629, 1625, 1626], [1629, 1628, 1625], [799, 1629, 1626], [1647, 770, 772], [85, 770, 1647], [1641, 768, 1644], [768, 85, 1644], [1634, 1637, 145], [1631, 1634, 145], [1426, 1427, 1430], [1429, 1426, 1430], [1426, 1423, 1427], [1426, 1429, 638], [636, 1426, 638], [1423, 1426, 636], [1015, 1381, 1383], [1015, 1013, 1381], [1013, 1015, 868], [1017, 1015, 1383], [868, 1015, 1017], [592, 560, 594], [592, 572, 560], [1304, 538, 62], [538, 1304, 1307], [53, 684, 682], [508, 53, 682], [53, 540, 684], [53, 508, 540], [586, 1328, 1327], [1328, 551, 1327], [551, 1328, 586], [60, 1326, 1325], [611, 1326, 612], [1326, 611, 1325], [610, 608, 66], [597, 1312, 576], [1311, 1312, 597], [543, 1314, 1313], [543, 1311, 597], [1311, 543, 1313], [543, 597, 598], [1314, 543, 598], [602, 578, 66], [63, 604, 66], [580, 602, 66], [604, 580, 66], [603, 580, 604], [582, 549, 1321], [549, 1322, 1321], [1322, 549, 582], [1322, 607, 1321], [607, 1322, 608], [607, 1323, 1321], [79, 830, 76], [828, 79, 76], [822, 359, 78], [78, 359, 361], [359, 1082, 361], [359, 822, 820], [4, 359, 820], [1082, 359, 4], [816, 4, 818], [74, 816, 818], [801, 1629, 799], [801, 774, 772], [774, 801, 799], [1635, 1634, 1631], [1308, 592, 594], [593, 1308, 594], [1308, 593, 1307], [572, 1306, 62], [1306, 1304, 62], [1304, 59, 1307], [59, 1308, 1307], [1308, 59, 592], [1306, 59, 1304], [592, 59, 572], [59, 1306, 572], [610, 1324, 608], [607, 1324, 1323], [1324, 607, 608], [609, 60, 1323], [1324, 609, 1323], [609, 1324, 610], [612, 584, 66], [584, 610, 66], [584, 1326, 60], [1326, 584, 612], [609, 584, 60], [584, 609, 610], [1312, 596, 576], [576, 596, 564], [596, 562, 564], [1316, 601, 1315], [601, 1316, 602], [1316, 578, 602], [1313, 599, 1315], [1314, 599, 1313], [1319, 605, 1321], [605, 582, 1321], [580, 1318, 602], [601, 1318, 1317], [1318, 601, 602], [1318, 603, 1317], [603, 1318, 580], [1320, 605, 1319], [1086, 828, 363], [1086, 79, 828], [79, 1086, 830], [5, 1086, 363], [1086, 5, 830], [77, 813, 4], [816, 77, 4], [813, 77, 811], [77, 74, 811], [77, 816, 74], [803, 768, 1641], [768, 803, 85], [803, 770, 85], [770, 803, 772], [803, 801, 772], [1632, 1631, 1628], [1632, 1635, 1631], [1629, 1632, 1628], [801, 1632, 1629], [1635, 1632, 801], [574, 594, 562], [596, 574, 562], [574, 593, 594], [595, 1312, 1311], [595, 596, 1312], [545, 1316, 1315], [1316, 545, 578], [599, 545, 1315], [545, 599, 578], [600, 599, 1314], [599, 600, 578], [600, 1314, 598], [600, 598, 66], [578, 600, 66], [605, 606, 582], [582, 606, 66], [606, 63, 66], [547, 603, 604], [63, 547, 604], [1320, 547, 63], [547, 1320, 1319], [1317, 547, 1319], [603, 547, 1317], [1638, 1635, 801], [803, 1638, 801], [1638, 803, 1641], [1638, 1641, 1637], [1634, 1638, 1637], [1635, 1638, 1634], [593, 1309, 1307], [1309, 538, 1307], [1309, 595, 1311], [538, 1309, 536], [1309, 1311, 536], [574, 541, 593], [541, 1309, 593], [1310, 574, 596], [1310, 541, 574], [595, 1310, 596], [1309, 1310, 595], [541, 1310, 1309], [108, 111, 107], [111, 110, 107], [246, 245, 249], [250, 246, 249], [226, 223, 222], [223, 226, 227], [957, 954, 955], [954, 957, 956], [246, 242, 245], [245, 242, 241], [1275, 1274, 1276], [1274, 1275, 1273], [173, 172, 177], [177, 172, 176], [161, 165, 162], [162, 165, 166], [1239, 1241, 1240], [1238, 1239, 1240], [980, 981, 983], [982, 980, 983], [247, 242, 246], [242, 247, 243], [247, 246, 250], [251, 247, 250], [189, 192, 190], [192, 193, 190], [210, 211, 207], [211, 208, 207], [211, 210, 213], [214, 211, 213], [209, 210, 207], [206, 209, 207], [1264, 1263, 1265], [1263, 1264, 1262], [1267, 1264, 1265], [1264, 1267, 1266], [1267, 1268, 1266], [1268, 1267, 1269], [993, 992, 990], [991, 993, 990], [1241, 1243, 1240], [1243, 1242, 1240], [1244, 1243, 1245], [1243, 1244, 1242], [1278, 1275, 1276], [1278, 1277, 1275], [1291, 1294, 1293], [1294, 1291, 1292], [1137, 1138, 1140], [1139, 1137, 1140], [1215, 1213, 1214], [1216, 1215, 1214], [785, 788, 786], [788, 785, 787], [1175, 1178, 1177], [1176, 1178, 1175], [1182, 1184, 1183], [1181, 1182, 1183], [159, 160, 156], [155, 159, 156], [151, 155, 156], [152, 151, 156], [195, 198, 199], [195, 199, 196], [192, 195, 193], [195, 196, 193], [160, 157, 156], [157, 160, 161], [157, 152, 156], [157, 153, 152], [164, 168, 169], [165, 164, 169], [164, 165, 161], [160, 164, 161], [164, 163, 167], [168, 164, 167], [159, 164, 160], [164, 159, 163], [210, 212, 213], [209, 212, 210], [332, 330, 331], [330, 319, 331], [1249, 1268, 1269], [1268, 1249, 1247], [1260, 1263, 1262], [1260, 1261, 1263], [1260, 1259, 1261], [1259, 1260, 1258], [1142, 1139, 1140], [1142, 1141, 1139], [1094, 1103, 1095], [1103, 1094, 1101], [1113, 1116, 1115], [1116, 1113, 1114], [1236, 1239, 1238], [1239, 1236, 1237], [1236, 1235, 1237], [1235, 1236, 1234], [1231, 1244, 1245], [1231, 1229, 1244], [1270, 1274, 1273], [1274, 1270, 1272], [1299, 1297, 1298], [1300, 1299, 1298], [1284, 1283, 1282], [1283, 1281, 1282], [1283, 1284, 1286], [1285, 1283, 1286], [1281, 1280, 1282], [1279, 1280, 1281], [1278, 1280, 1277], [1280, 1279, 1277], [1297, 1296, 1298], [1295, 1296, 1297], [1294, 1296, 1293], [1296, 1295, 1293], [783, 785, 786], [783, 786, 784], [1188, 1187, 1186], [1187, 1185, 1186], [1483, 1487, 1490], [1486, 1483, 1490], [1221, 1219, 1220], [1221, 1220, 1222], [1256, 1259, 1258], [1259, 1256, 1257], [1256, 1255, 1257], [1255, 1256, 1254], [1252, 1255, 1254], [1255, 1252, 1253], [1162, 326, 1164], [1162, 1164, 323], [928, 920, 929], [929, 920, 922], [1391, 1394, 1392], [1394, 1395, 1392], [1301, 1299, 1300], [1301, 1300, 1302], [1303, 1301, 1302], [1271, 1301, 1303], [1291, 1289, 1292], [1289, 1290, 1292], [1137, 1135, 1138], [1135, 1136, 1138], [1100, 1094, 1095], [1102, 1100, 1095], [1204, 1205, 1203], [1205, 1204, 1206], [1127, 1125, 1126], [1128, 1127, 1126], [1225, 1227, 1171], [1227, 1225, 1226], [1147, 1145, 1148], [1145, 1146, 1148], [1145, 1143, 1144], [1146, 1145, 1144], [1232, 1235, 1234], [1232, 1233, 1235], [1232, 1230, 1233], [1230, 1232, 1228], [1250, 1246, 1248], [1251, 1250, 1248], [1252, 1250, 1253], [1250, 1251, 1253], [834, 833, 836], [833, 835, 836], [1396, 1397, 1393], [1397, 1394, 1393], [1390, 1394, 1391], [1394, 1390, 1393], [1289, 1287, 1290], [1290, 1287, 1288], [1287, 1285, 1286], [1288, 1287, 1286], [778, 779, 780], [779, 778, 777], [778, 775, 777], [778, 776, 775], [776, 774, 775], [775, 774, 773], [1211, 1210, 1212], [1210, 1211, 1209], [1135, 1133, 1136], [1133, 1134, 1136], [1198, 1199, 1197], [1199, 1198, 1200], [1116, 1118, 1115], [1118, 1117, 1115], [1125, 1124, 1126], [1124, 1125, 1123], [321, 1160, 1162], [322, 321, 1162], [328, 327, 1161], [328, 1161, 1163], [328, 326, 325], [326, 328, 329], [1400, 1397, 1396], [1400, 1396, 1399], [1338, 1340, 1337], [1340, 1339, 1337], [1130, 1127, 1128], [1130, 1129, 1127], [1131, 1130, 1132], [1129, 1130, 1131], [1193, 1191, 1192], [1194, 1193, 1192], [1121, 1120, 1122], [1120, 1121, 1119], [1118, 1120, 1117], [1120, 1119, 1117], [1403, 1402, 1405], [1405, 1402, 1404], [606, 1320, 63], [1320, 606, 605]];
+// Piecewise affine TIN. Controls = x, south, east correction, south correction, height correction.
+// Clip crossing polygons at shared break lines so that paths and markings follow their ground.
+const grid29=new Map(),index29=(x,z)=>Math.floor(x/24)*1000+Math.floor(z/24);
+const facets29=cells.map(ids=>{
+ const pts=ids.map(i=>controls[i]),[a,b,c]=pts;
+ const edges=pts.map(([x,z],i)=>{let [u,v]=pts[(i+1)%3];return p=>(u-x)*(p[2]-z)-(v-z)*(p[0]-x)});
+ let d=edges[0]([c[0],0,c[1]]);
+ const spans=[0,1].map(k=>pts.map(p=>p[k])),[x0,x1,z0,z1]=spans.flatMap(l=>[Math.min(...l),Math.max(...l)]);
+ const f={x0,x1,z0,z1,edges,inside:p=>edges[0](p)>=-1e-7&&edges[1](p)>=-1e-7&&edges[2](p)>=-1e-7,
+ map:p=>{
+ let v=edges[2](p)/d,w=edges[0](p)/d,u=1-v-w;
+ const mix=k=>u*a[k]+v*b[k]+w*c[k];
+ let h=mix(4),y=p[1];
+ return [p[0]+mix(2),y<=-4.59?-7.6:y<-.89?y+h*(y+4.6)/3.7:y+h,p[2]+mix(3)]
+ }};
+ for(let x=Math.floor(x0/24);x<=Math.floor(x1/24);x++)for(let z=Math.floor(z0/24);z<=Math.floor(z1/24);z++){
+ let n=x*1000+z;if(!grid29.has(n))grid29.set(n,[]);grid29.get(n).push(f)}
+ return f
+});
+function survey29(p){
+ let f=grid29.get(index29(p[0],p[2]))?.find(t=>t.inside(p));return f?f.map(p):p.slice(0,3)
+}
+{
+// Kurver i ferdig terreng. Før kantene tilbake til trekantnettet slik at de følger underlaget.
+frame();group="Flerbrukshuset";
+const local=(x,y)=>{const p=verandaPoint(x,y);return [p[0]+5.7,p[1]+3.1]};
+function pre([x,y]){
+ for(const ids of cells){
+  const [a,b,c]=ids.map(i=>controls[i]);
+  const dx=b[0]+b[2]-a[0]-a[2],dy=b[1]+b[3]-a[1]-a[3],ex=c[0]+c[2]-a[0]-a[2],ey=c[1]+c[3]-a[1]-a[3];
+  const l=x-a[0]-a[2],m=y-a[1]-a[3],det=dx*ey-dy*ex,u=(l*ey-m*ex)/det,v=(m*dx-l*dy)/det;
+  if(u>=-1e-7&&v>=-1e-7&&u+v<=1.0000001)return [0,1].map(j=>a[j]+u*(b[j]-a[j])+v*(c[j]-a[j]))
+ }
+ throw Error('Trasé utenfor kartet')
+}
+const ring=i=>[46.62*cos(P*i/56),-straight-46.62*sin(P*i/56)];
+const edge=(k,t)=>{
+ const e=ring(k<0?22:18),[x,,y]=survey29([e[0],0,e[1]]);
+ const a=local(k*4.6,17.99),b=local(k*4.6,k<0?19.6:23),c=local(k<0?-4.74:4.24,k<0?20.8:26.12),r=1-t;
+ return pre(a.map((v,j)=>v*r*r*r+3*b[j]*t*r*r+3*c[j]*t*t*r+[x,y][j]*t*t*t))
+};
+const at=(p,h)=>[...p,h];
+for(let i=0;i<36;i++){
+ const t=i/36,u=(i+1)/36,l=edge(-1,t),r=edge(1,t),ll=edge(-1,u),rr=edge(1,u);
+ flat(0x666a69,.117,l,r,rr,ll);
+ const left=s=>{const p=25-3*s,i=Math.floor(p);return ring(i).map((v,j)=>v+(ring(i+1)[j]-v)*(p-i))};
+ const right=s=>{
+  const end=ring(18),[x,,y]=survey29([end[0],0,end[1]]),v=1-s;
+  return pre(local(11,18).map((a,j)=>v*v*a+2*s*v*local(10.7,23.15)[j]+s*s*[x,y][j]))
+ };
+ for(const [a,b,c,d] of [[l,ll,left(u),left(t)],[r,rr,right(u),right(t)]]){
+  mulch33(at(a,.046),at(b,.046),at(d,.046));
+  if(i<35)mulch33(at(b,.046),at(c,.046),at(d,.046))
+ }
+}
+{
+ const a=at(verandaPoint(-11,10),3.65),b=at(ring(25),.046),c=at(verandaPoint(-4.6,18),.046),d=at(verandaPoint(-4.6,12.04),.09);
+ const f=at(foot[2],.01),g=at(top[2],3.65);
+ face(0x94ae79,f,a,g);
+ const p0=local(-11,10),[x,,y]=survey29([b[0],0,b[1]]);
+ function rim(t){return at(pre(p0.map((v,j)=>v*(1-t)+[x,y][j]*t)),3.65-3.604*t)}
+ for(let i=0;i<20;i++){
+ const u=rim(i/20),v=rim((i+1)/20);
+ face(0x94ae79,f,u,v);
+ if(i<5)face(0x94ae79,u,v,d);else mulch33(u,v,d)
+ }
+ mulch33(b,c,d)
+}
+
+ const old=tri;tri=[];
+// A building is translated once. All components share the same datum and rotation.
+const base30={
+ hall:[.5,-2.6,-2],farm:[5.7,.52,3.1],bridge:[2,.52,2],homes:[0,.55,1],
+ oval:[0,-.175,0],club:[-2.5,-.175,1.2],hut:[-4.5,-.1,-6.1],
+ elkem:[-1,-.975,-3],mardahl:[-.6,-.775,-.3],bank:[-.6,-.175,-.3],
+ slite:[-2.5,-.575,1.2],cages:[-2,-.47,1]
+};
+function built30(p,key){
+ if(key==='parking'){
+ const x=p[0]-85,z=p[2]+130;
+ return [79+x*cos(.16)+z*sin(.16),p[1]+.55,-126-x*sin(.16)+z*cos(.16)]
+ }
+ const d=base30[key]||survey29(key).map((v,k)=>v-key[k]);
+ return [p[0]+d[0],p[1]+d[1],p[2]+d[2]]
+}
+ let prev;
+ for(let item of old){
+ const [color,name,a,b,c]=item;
+ const anchor=fixed30.get(item);if(anchor){for(let i=2;i<5;i++)item[i]=built30(item[i],anchor);tri.push(item);continue}
+ let f=prev?.inside(a)?prev:grid29.get(index29(a[0],a[2]))?.find(t=>t.inside(a));
+ if(!f)throw Error('Utenfor terrenget '+a);
+ prev=f;
+ if(f.inside(b)&&f.inside(c)){
+ item[2]=f.map(a);item[3]=f.map(b);item[4]=f.map(c);tri.push(item);continue}
+ let x=Math.min(a[0],b[0],c[0]),u=Math.max(a[0],b[0],c[0]),z=Math.min(a[2],b[2],c[2]),v=Math.max(a[2],b[2],c[2]);
+ let list=index29(x,z)===index29(u,v)?grid29.get(index29(x,z)):facets29;
+ for(let t of list){
+ if(t.x1<x||t.x0>u||t.z1<z||t.z0>v)continue;
+ let q=[a,b,c];
+ for(let edge of t.edges){
+ let l=[],p=q.at(-1),h=edge(p);
+ for(let r of q){
+ let k=edge(r);
+ if((k<0)!==(h<0)&&k!==0&&h!==0){let w=h/(h-k);l.push([p[0]+w*(r[0]-p[0]),p[1]+w*(r[1]-p[1]),p[2]+w*(r[2]-p[2])])}
+ if(k>=0)l.push(r);h=k;p=r}
+ q=l;if(q.length<3)break}
+ if(q.length<3)continue;
+ q=q.map(t.map);
+ for(let i=2;i<q.length;i++){
+ let o=[color,name,q[0],q[i-1],q[i]];
+ if(litGlass.has(item))litGlass.add(o);tri.push(o)}
+ }
+ }
+ for(let p of fixtures)p.splice(0,3,...(fixed30.has(p)?built30(p,fixed30.get(p)):survey29(p)));
 }
 
 const N=tri.length,pts=new Float32Array(N*9),colors=new Uint32Array(N),norm=new Float32Array(N*3);
@@ -1581,13 +1872,14 @@ function cross(a,b){let n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1
 for(let i=0;i<N;i++){let [c,g,a,b,d]=tri[i];colors[i]=c;pts.set(a,i*9);pts.set(b,i*9+3);pts.set(d,i*9+6);norm.set(cross(minus(b,a),minus(d,a)),i*3)}
 function axes(a,e){let c=cos(a),s=sin(a),l=cos(e),k=sin(e);return [[c,0,s],[-s*k,-l,c*k],[-s*l,k,c*l]]}
 let uv=new Float32Array(pts.length);
-function raster(w,h,R,C,g,ids){
+function raster(w,h,R,C,g,ids,groundOnly=false){
 let depth=new Float32Array(w*h).fill(-10000);
 let [[a,b,c],[d,e,f],[i,j,k]]=R;
 for(let n=0;n<pts.length;n+=3){
 let x=pts[n]-C[0],y=pts[n+1]-C[1],z=pts[n+2]-C[2];
 uv[n]=(a*x+c*z)*g+w/2;uv[n+1]=(d*x+e*y+f*z)*g+h/2;uv[n+2]=i*x+j*y+k*z}
 for(let n=0;n<pts.length;n+=9){
+if(groundOnly&&!floorColors.has(colors[n/9]))continue;
 let x=uv[n],y=uv[n+1],z=uv[n+2],x1=uv[n+3],y1=uv[n+4],x2=uv[n+6],y2=uv[n+7],
 l=Math.max(0,Math.ceil(Math.min(x,x1,x2))),r=Math.min(w-1,Math.floor(Math.max(x,x1,x2))),t=Math.max(0,Math.ceil(Math.min(y,y1,y2))),b=Math.min(h-1,Math.floor(Math.max(y,y1,y2)));
 if(l>r||t>b)continue;
@@ -1603,6 +1895,7 @@ return depth}
 const emissive=new Uint8Array(N),windows26=[];
 for(let i=0;i<N;i++){
  const t=tri[i];
+ if(t[0]===0xeee5cd){emissive[i]=255;continue}
  if(!litGlass.has(t)&&t[0]!==0x324e5c)continue;
  const mid=k=>(Math.min(t[2][k],t[3][k],t[4][k])+Math.max(t[2][k],t[3][k],t[4][k]))*.5;
  const x=mid(0),z=mid(2);
@@ -1624,7 +1917,7 @@ function lights(){
    }
  }
  for(const [x,y,z,h,u,v] of fixtures){
-  if(h){
+  if(h<0){pool(x,z,2.9,2.9,1,0,1,159);pool(x,z,1,1,1,0,1,106)}else if(h){
    pool(x+u*h*1.48,z+v*h*1.48,h*1.82,h*1.62,u,v,0,134);
    pool(x+u*8,z+v*8,14,13,u,v,0,78);
   }else{
@@ -1684,8 +1977,9 @@ shade=((shadow[idx]>sz)+(shadow[idx-1]>sz)+(shadow[idx+1]>sz)+(shadow[idx-sw]>sz
 brightness=.705+.048*ny*s+.36*Math.max(0,s*(nx*light[2][0]+ny*light[2][1]+nz*light[2][2]))*(1-.73*shade),mist=Math.min(.2,d*.00021);
 if(night){
  const xx=cx+d*(right[0]*x/f+down[0]*y/f-back[0]),zz=cz+d*(right[2]*x/f+down[2]*y/f-back[2]),yy=cy+d*(down[1]*y/f-back[1]);
- const m=4*(Math.round(768+(xx+201)*2)+lw*Math.round(576+(zz+30)*2)),map=lights();
- const l=(1-Math.exp(-2.32*map[m]/255))*Math.min(1,Math.max(0,(22-yy)/20)),a=map[m+1]/255,b=map[m+2]/255;
+ const fx=768+(xx+201)*2,fz=576+(zz+30)*2,ix=Math.floor(fx),iz=Math.floor(fz),m=4*(ix+lw*iz),map=lights(),u=fx-ix,vv=fz-iz;
+ const warm=((1-u)*map[m+1]+u*map[m+5])*(1-vv)+((1-u)*map[m+1+4*lw]+u*map[m+5+4*lw])*vv;
+ const l=(1-Math.exp(-2.32*map[m]/255))*Math.min(1,Math.max(0,(22-yy)/20)),a=warm/255,b=map[m+2]/255;
  if(emissive[index]){out[q]=emissive[index]+28;out[q+1]=emissive[index]*.765+20;out[q+2]=emissive[index]*.423+15}
  else{out[q]=4+(c>>16)*(.153+.81*l+a+.59*b);out[q+1]=8+((c>>8)&255)*(.226+.85*l+.8*a+.37*b);out[q+2]=17+(c&255)*(.407+.94*l+.38*a+.15*b)}
  continue
@@ -1695,7 +1989,7 @@ if(night)for(const [x,y,z,hf] of fixtures){
  const p=[x-cx,y-cy,z-cz],distance=-dot(p,back);
  if(distance<.4)continue;
  const xx=w/2+dot(p,right)*f/distance,yy=h/2+dot(p,down)*f/distance;
- const radius=Math.min(54,(hf?12:7)*w/W+1.5*f/distance);
+ const radius=Math.min(54,(hf<0?4:hf?12:7)*w/W+(hf<0?.65:1.5)*f/distance);
  if(xx<0||yy<0||xx>=w||yy>=h)continue;
  const depth=D[Math.floor(yy)*w+Math.floor(xx)];
  if(depth>0&&1/depth<distance-1.4)continue;
@@ -1704,7 +1998,7 @@ if(night)for(const [x,y,z,hf] of fixtures){
  const r=((i-xx)**2+(j-yy)**2)/radius**2;
  if(r>1)continue;
  let k=4*(j*w+i),glow=73*Math.exp(-5*r)+205*Math.exp(-57*r);
- out[k]+=glow*(hf?.75:1);out[k+1]+=glow*(hf?.9:.68);out[k+2]+=glow*(hf?1:.31)
+ out[k]+=glow*(hf>0?.75:1);out[k+1]+=glow*(hf>0?.9:.68);out[k+2]+=glow*(hf>0?1:.31)
  }
 }
 return out}
@@ -1731,13 +2025,13 @@ return groups}
 const rgb=c=>[c>>16,c>>8&255,c&255].map(n=>+(n/255<=.04045?n/3294.6:((n/255+.055)/1.055)**2.4).toFixed(5));
 function bytes(t){let a=[];for(let s of t){let i=s.charCodeAt(0);if(i>127)a.push(192|(i>>6),128|(i&63));else a.push(i)}return new Uint8Array(a)}
 function glb(){
-let j={asset:{version:"2.0",generator:"Orkanger Idrettspark"},scene:0,scenes:[{name:"Orkanger",nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]},mats=new Map(),parts=[],offset=0;
+let j={asset:{version:"2.0",generator:"Orkanger Idrettspark",extras:{horizontal:"EUREF89 UTM33, approximate",eastAtPitch:241816.3,northAtPitch:7029924,rotationDegrees:41.4,height:"DTM, interpolated metres",pitchOrigin:[201,5.5,30]}},scene:0,scenes:[{name:"Orkanger",nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]},mats=new Map(),parts=[],offset=0;
 function buf(array,lo,hi){let id=parts.length;j.bufferViews.push({buffer:0,byteOffset:offset,byteLength:array.byteLength,target:34962});j.accessors.push({bufferView:id,componentType:5126,count:array.length/3,type:"VEC3",min:lo,max:hi});parts.push(array);offset+=array.byteLength;return id}
 batches().forEach((m,g)=>{
 let primitives=[];
 for(let [c,faces] of m){if(!mats.has(c)){mats.set(c,j.materials.length);j.materials.push({name:"M"+c.toString(16),doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[...rgb(c),1],metallicFactor:0,roughnessFactor:.83}})}
 let xyz=new Float32Array(faces.length*9),ns=new Float32Array(xyz.length),lo=[1e4,1e4,1e4],hi=[-1e4,-1e4,-1e4],k=0;
-for(let i of faces){for(let p of [0,1,2])for(let a=0;a<3;a++){let x=pts[i*9+3*p+a]+(a===0?201:a===2?30:0);xyz[k]=x;ns[k]=norm[3*i+a];lo[a]=Math.min(lo[a],xyz[k]);hi[a]=Math.max(hi[a],xyz[k]);k++}}
+for(let i of faces){for(let p of [0,1,2])for(let a=0;a<3;a++){let x=pts[i*9+3*p+a]+(a===0?201:a===2?30:5.5);xyz[k]=x;ns[k]=norm[3*i+a];lo[a]=Math.min(lo[a],xyz[k]);hi[a]=Math.max(hi[a],xyz[k]);k++}}
 primitives.push({attributes:{POSITION:buf(xyz,lo,hi),NORMAL:buf(ns)},material:mats.get(c)})}
 j.scenes[0].nodes.push(g);j.nodes.push({name:names[g],mesh:g});j.meshes.push({name:names[g],primitives})});
 j.buffers.push({byteLength:offset});
@@ -1751,7 +2045,7 @@ let root="Idrettsparken",txt='#usda 1.0\n(\n    defaultPrim = "Idrettsparken"\n 
 for(let c of new Set(colors)){let a='M'+c;txt+=' def Material "'+a+'"\n {\n  token outputs:surface.connect = </'+root+'/'+a+'/Shader.outputs:surface>\n  def Shader "Shader"\n  {\n   uniform token info:id = "UsdPreviewSurface"\n   color3f inputs:diffuseColor = ('+rgb(c).join(', ')+')\n   float inputs:roughness = 0.83\n   token outputs:surface\n  }\n }\n'}
 batches().forEach((m,g)=>{txt+=' def Xform "Del'+g+'_'+names[g].replace(/[^a-zA-Z0-9]/g,'_')+'"\n {\n';
 for(let [c,faces] of m){let points=[],idx=[],map=new Map();
-for(let i of faces)for(let p=0;p<3;p++){let k=i*9+p*3,pt='('+[pts[k]+201,pts[k+1],pts[k+2]+30].map(a=>Math.round(a*10000)/10000).join(',')+')';if(!map.has(pt)){map.set(pt,points.length);points.push(pt)}idx.push(map.get(pt))}
+for(let i of faces)for(let p=0;p<3;p++){let k=i*9+p*3,pt='('+[pts[k]+201,pts[k+1]+5.5,pts[k+2]+30].map(a=>Math.round(a*10000)/10000).join(',')+')';if(!map.has(pt)){map.set(pt,points.length);points.push(pt)}idx.push(map.get(pt))}
 txt+='  def Mesh "Mesh'+c+'" (\n   prepend apiSchemas = ["MaterialBindingAPI"]\n  )\n  {\n   rel material:binding = </'+root+'/M'+c+'>\n   bool doubleSided = true\n   uniform token subdivisionScheme = "none"\n   point3f[] points = ['+points.join(',')+']\n   int[] faceVertexCounts = ['+Array(faces.length).fill(3).join(',')+']\n   int[] faceVertexIndices = ['+idx.join(',')+']\n  }\n'}
 txt+=' }\n'});txt+='}\n';
 let b=bytes(txt),s=bytes("Orkanger.usda"),l=b.length,n=s.length,o=64+l,r=new Uint8Array(o+46+n+22),dv=new DataView(r.buffer);
@@ -1797,7 +2091,7 @@ void main(){
  wp=pos;
  gl_Position=vec4(dot(side,p)*proj.x,-dot(down,p)*proj.y,proj.z>0.5?(1.+proj.w/1600.)*d-2.*proj.w:d/2400.,w);
  if(glow<0.){
-  gl_PointSize=clamp((glow< -1.5?26.:16.)*screenScale+focalPx*3./max(1.,d),8.,108.);
+  gl_PointSize=clamp((glow>-.75?8.:glow< -1.5?26.:16.)*screenScale+focalPx*(glow>-.75?1.2:3.)/max(1.,d),8.,108.);
   gl_Position.z-=min(.025,2.*proj.w*1.15/max(1.,d));
  }
 
@@ -1863,7 +2157,7 @@ for(let i=0;i<N;i++)for(let j=0;j<9;j++){rgb[9*i+j]=((colors[i]>>(16-8*(j%3)))&2
 const pos=new Float32Array(pts.length+fixtures.length*3),energy=new Float32Array(N*3+fixtures.length);
 pos.set(pts);
 for(let i=0;i<N;i++)if(emissive[i])energy.fill(emissive[i]/255,i*3,i*3+3);
-fixtures.forEach(([x,y,z,h],i)=>{pos.set([x,y,z],pts.length+i*3);energy[N*3+i]=h?-2:-1});
+fixtures.forEach(([x,y,z,h],i)=>{pos.set([x,y,z],pts.length+i*3);energy[N*3+i]=h<0?-.5:h?-2:-1});
 buffer(0,pos);buffer(1,new Float32Array(pos.length));buffer(2,new Float32Array(pos.length));
 function fillAttrib(i,data){g.bindBuffer(g.ARRAY_BUFFER,g.getVertexAttrib(i,g.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING));g.bufferSubData(g.ARRAY_BUFFER,0,data)}
 fillAttrib(1,rgb);fillAttrib(2,nn);
@@ -1923,7 +2217,7 @@ function overview(){
  const portrait=W/hgt<1.1,az=portrait?-74:-15,el=portrait?70:42;
  const axes3=axes(az*deg,el*deg),f=Math.max(W*.725,hgt*.78);
  const margin=[(portrait?.456:.447)*W/f,(portrait?.365:.398)*hgt/f],lo=[Infinity,Infinity],hi=[-Infinity,-Infinity];
- for(const [x,z] of boundary5)for(const y of [-4.6,4]){
+ for(const [x,,z] of boundary5.map(([x,z])=>survey29([x,0,z])))for(const y of [-7.6,5]){
   const p=[x,y,z],depth=dot(axes3[2],p);
   for(let j=0;j<2;j++){
    const v=dot(axes3[j],p),pad=margin[j]*depth;
@@ -1948,7 +2242,7 @@ if(i>=38||i===7){
 if(i>=35){
 let portrait=W<hgt;
 current=i===35?(portrait?[-68,-80,66,13,6]:[-60,-83,63,14,4.8]):i===36?[-1,-125,-41,5,7.5]:[34,26,34,12,5.5];
-current.splice(2,0,1);current.push(true);choose('look');lastPlace=i;draw(false);return}
+current.splice(2,0,1);current.push(true);let [ex,ey,ez]=survey29([current[0],current[5],current[1]]);current[0]=ex;current[1]=ez;current[5]=ey;choose('look');lastPlace=i;draw(false);return}
 if(i>=31){let [x,z,a]=[[-166,-108,W<hgt?88:-2],[-176,-6,W<hgt?3:88],[-99.6,-3,W<hgt?3:88],[-86,-118,9]][i-31];if(i===34){x=-86;z=-118;a=W<hgt?1:89}current=[x,z,Math.max(132,107*W/hgt)*(i===34?.69:1),a,65,1];toFly();choose(i===29||i===30?'look':'free');lastPlace=i;draw(false);return}
 let ar=W/hgt,phone=ar<1.1;
 current=[fit(phone?-61:-22,phone?49:46),fit(-36.87,90),[-94,-34,Math.max(phone?332:350,240*ar),phone?-62:-13,54],[0,13,Math.max(162,233*ar),-9,59],[5,-96,Math.max(92,69*ar),-6,19,3],[-343,-83,Math.max(225,195*ar),39,46],[-370,-59,Math.max(75,49*ar),36,17,5],[-255,7,Math.max(56,61*ar),-28,64],[-307,-122,Math.max(100,103*ar),-12,47],...[[-370.499,-116.536,147,-84.35,26,4.7],[-368.43,-140.634,113,-129.35,8,5.4],localView(45,76,37,87,6,4.5),localView(56,78,58,-77,15,4),[-399.836,-103.992,91,44.65,10,7.5],[-403.84,-129.856,132,142.65,15,6],[-369.108,-116.79,148,-53.85,89.99,2]],localView(48,77,Math.max(48,ar*35),18.48,90,2),localView(42,105,Math.max(164,ar*233),18.48,90,2),localView(27,137,Math.max(181,ar*104),-127,33,5),localView(17,145,Math.max(135,ar*67),69,23,4),localView(49,168,Math.max(116,ar*66),-67,23,5),localView(21,190,Math.max(86,ar*49),14,14,4),localView(44,117,Math.max(64,ar*45),-119,21,8),[-14,-140,Math.max(94,ar*69),-145,34,4],[-40.3,-144.6,Math.max(22,ar*17),-114,8,7.94],[-10,-136,Math.max(90,ar*77),-36.87,90,3],[6.8,-116,Math.max(61,ar*39),-18,30,6],[-9,-134,Math.max(62,ar*38),144,29,5]][i].slice();if(i===3&&phone)current=[0,11,163,-4,54,1];if(i===9&&phone)current=[-374.7,-119.1,123,-110,35,4.7];if(i===15)current[2]=Math.max(135,ar*125);
@@ -1978,16 +2272,25 @@ let last=null,action='free',pivot=null,tap=null,priorTap=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const focal=()=>Math.max(W*.725,hgt*.78);
 const eye=()=>[current[0],current[5],current[1]];
+const floorColors=new Set([grass,0x92b46c,0x82a55e,0x94ae79,0xa2b885,0xa4b781,0x94ae64,0x85aa5b,asph,0xa3a49f,0xa3a5a2,0x8ead64,0xb1aea0,0x666a69,0xead9b5,0x789f58,0x327558,0x7fa65e,0x85ac64,0x367b60,0x3c8165,clay]);
+const ground29=raster(1400,960,axes(0,P/2),[-210,0,-50],2,null,true);
+function level29(x,z){
+ const i=Math.round(700+2*(x+210)),j=Math.round(480+2*(z+50));
+ if(i<0||j<0||i>=1400||j>=960)return 0;
+ const h=ground29[i+1400*j];return h< -6?0:h
+}
 function putEye([x,y,z]){
  if(![x,y,z].every(Number.isFinite))return;
- current[0]=clamp(x,-1900,1500);current[5]=clamp(y,.25,1150);current[1]=clamp(z,-1700,1600);mode=-1
+ current[0]=clamp(x,-1900,1500);current[5]=clamp(y,level29(x,z)+.35,1150);current[1]=clamp(z,-1700,1600);mode=-1
 }
 function ray(x,y){
 const [right,down,back]=axes(current[3]*deg,current[4]*deg);
 return back.map((v,i)=>-v+((x-W/2)*right[i]+(y-hgt/2)*down[i])/focal())}
 function project(x,y){
 const p=eye(),r=ray(x,y);
-let t=-p[1]/r[1];
+if(r[1]>=-1e-6)return null;
+let t=(level29(p[0],p[2])-p[1])/r[1];
+for(let i=0;i<4;i++)t=(level29(p[0]+t*r[0],p[2]+t*r[2])-p[1])/r[1];
 if(t<=0||t>Math.max(70,p[1]*5))return null;
 return p.map((n,i)=>n+r[i]*t)}
 function center(){
@@ -2005,7 +2308,7 @@ if(!Number.isFinite(k)||k<=0)return;
 if(k>1&&current[5]>=1150)return;
 const p=project(x,y);
 if(p&&current[4]>10){
-let ratio=clamp(k,.35/current[5],1150/current[5]);
+let ratio=clamp(k,.35/Math.max(.35,current[5]-p[1]),1150/Math.max(1,current[5]));
 putEye(eye().map((n,i)=>p[i]+ratio*(n-p[i])))
 }else{let r=ray(x,y);putEye(eye().map((n,i)=>n-r[i]*Math.log(k)*Math.max(8,current[5])))}
 }
@@ -2013,7 +2316,7 @@ function turn(dx,dy,around){
 if(!around){
  current[3]-=dx;current[4]=clamp(current[4]-dy,-90,90);mode=-1;return}
 let target=pivot||center(),d=H(...minus(eye(),target));
-current[3]+=dx;current[4]=clamp(current[4]+dy,Math.asin(clamp((.26-target[1])/d,-1,1))/deg,90);
+current[3]+=dx;current[4]=clamp(current[4]+dy,Math.asin(clamp((level29(target[0],target[2])+.35-target[1])/d,-1,1))/deg,90);
 const back=axes(current[3]*deg,current[4]*deg)[2];
 putEye(target.map((n,i)=>n+d*back[i]))}
 function choose(id){action=id;pivot=null;Q('#free').setAttribute('aria-pressed',id==='free');}
@@ -2041,7 +2344,7 @@ if(fingers.size===2){
  current[3]-=twist;current[4]=clamp(current[4]+dy*.19,-90,90);
  let after=project(a[0],a[1]);
  if(lock&&after&&current[4]>10)putEye(eye().map((n,i)=>n+lock[i]-after[i]));
- else step(-dx*Math.max(10,current[5])/focal(),0,0)
+ else step(-dx*Math.max(10,current[5]-level29(current[0],current[1]))/focal(),0,0)
  }
 }else if(e.buttons===4||e.shiftKey)drag(...last.slice(0,2),a[0],a[1]);
 else if(e.buttons===2)turn(dx*.32,dy*.26,true);
@@ -2072,7 +2375,7 @@ putEye([current[0]+x*cos(a)+z*sin(a),current[5]+u,current[1]+x*sin(a)-z*cos(a)])
 }
 function toFly(){
 if(current[6])return;
-let [x,z,l,a,e,y=1]=current,b=axes(a*deg,e*deg)[2],r=l*Math.max(.725,.78*hgt/W);
+let [x,z,l,a,e,y=1]=current;[x,y,z]=survey29([x,y,z]);let b=axes(a*deg,e*deg)[2],r=l*Math.max(.725,.78*hgt/W);
 current=[x+b[0]*r,z+b[2]*r,1,a,e,y+b[1]*r,true]
 }
 
@@ -2152,6 +2455,7 @@ const spots=[
 [9,'Orklandbadet',-377,14,-115],[22,'Klatrehallen',-330,17,-70],
 [41,'Gammelosen',-332,0,-219],[40,'BMX-bane',-238,1,24],[7,'Skatepark',-255,1,7],[39,'Tennisbane',-272,1,2],
 [43,'P',60.5,4,-166.5],[44,'P',-461.6,1,-61.8]];
+for(let p of spots)p.splice(2,3,...survey29(p.slice(2)));
 const pitches={
 3:['Hovedbanen','Naturgress','105 × 68 m','200 lux'],
 33:['Slitebanen','Naturgress','102 × 65 m','Ikke oppgitt'],
@@ -2197,13 +2501,13 @@ const roads=[
  ['Geilan',jo(85.2,-32),jo(81.76,16),3.79],['Geilan',[91.46,-88],[89.99,9],3.79],['Geilan',[88.88,43],[83.8,123],3.79],
  ['Gammelosveien',[-503,-100],[-438,-138],.15],
  ['Tverradkomsten',[-330,10.0],[-236,58.9],.12],
- ['Tverradkomsten',[-134,101.3],[-46,118.1],.12],
- ['Tverradkomsten',[-475,-30.3],[-444,-23.5],.17]
+ ['Tverradkomsten',[-134,98.6],[-46,114.4],.12],
+ ['Tverradkomsten',[-475,-32.4],[-444,-25.7],.17]
 ].map(([name,a,b,h])=>{const el=document.createElement('span');el.textContent=name;Q('#streets').append(el);return {name,a,b,h,el}});
 function drawStreets(x,y,z,r,blocked,placed){
  for(let {name,a,b,h,el} of roads){
  el.hidden=true;
- const projectRoad=([u,v])=>{const p=[u-x,h-y,v-z],d=-dot(p,r[2]),s=focal()/d;return [W/2+s*dot(p,r[0]),hgt/2+s*dot(p,r[1]),s,d]};
+ const projectRoad=([u,v])=>{const p=minus(survey29([u,h,v]),[x,y,z]),d=-dot(p,r[2]),s=focal()/d;return [W/2+s*dot(p,r[0]),hgt/2+s*dot(p,r[1]),s,d]};
  const [u,v,s,d]=projectRoad([(a[0]+b[0])/2,(a[1]+b[1])/2]);
  if(d<4||s<2.6||y/d<.31)continue;
  const [x1,y1,,d1]=projectRoad(a),[x2,y2,,d2]=projectRoad(b);
